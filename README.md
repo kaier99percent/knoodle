@@ -1,6 +1,7 @@
 # Knoodle — The Learning Platform
 
 <img width="364" height="107" alt="image" src="https://github.com/user-attachments/assets/3616667d-df0f-4bf7-8a4d-c8146647909a" />
+
 *Learn it. Know it. Knoodle it.*
 
 “Education is not the learning of facts, but the training of the mind to think.” — Often attributed to Albert Einstein
