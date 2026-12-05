@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Minesweeper - Knoodle</title>
+
+  <link rel="icon" type="image/png" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Share+Tech&display=swap" rel="stylesheet">
+
+  <style>
+    :root[data-theme="light"] {
+      --bg: #F7F8F0;
+      --surface: #ffffff;
+      --text-main: #355872;
+      --text-muted: #5a7d9a;
+      --border: #7AAACE;
+      --accent: #355872;
+      --accent-hover: #24425c;
+      --highlight: #9CD5FF;
+      --shadow: 0 4px 20px rgba(53, 88, 114, 0.08);
+      
+      --cell: #cfe3f3;
+      --cell-hover: #b8d6e8;
+      --cell-open: #F7F8F0;
+      --cell-border: #a9cce4;
+      --cell-open-border: #dbe7f0;
+      
+      --num-1: #2f6fb0; --num-2: #3c7a3c; --num-3: #c94f4f; --num-4: #24425c;
+      --num-5: #8a3b3b; --num-6: #2a8a8a; --num-7: #1a222a; --num-8: #5a7d9a;
+      
+      --danger: #c94f4f;
+      --success: #3c7a3c;
+      --warning: #d97706;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1a222a;
+      --surface: #243140;
+      --text-main: #F7F8F0;
+      --text-muted: #9CD5FF;
+      --border: #355872;
+      --accent: #9CD5FF;
+      --accent-hover: #7AAACE;
+      --highlight: #355872;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      
+      --cell: #2e3f51;
+      --cell-hover: #3a4f66;
+      --cell-open: #1f2c39;
+      --cell-border: #243140;
+      --cell-open-border: #2a3b4d;
+      
+      --num-1: #64b5f6; --num-2: #81c784; --num-3: #e57373; --num-4: #b39ddb;
+      --num-5: #ce93d8; --num-6: #4dd0e1; --num-7: #e0e0e0; --num-8: #ffffff;
+      
+      --danger: #ff6b6b;
+      --success: #81c784;
+      --warning: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 10%, var(--highlight) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, var(--border) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 { font-weight: 700; letter-spacing: -0.5px; }
+    button { font: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .hidden { display: none !important; }
+
+    /* --- TOPBAR --- */
+    .topbar {
+      height: 64px;
+      padding: 0 max(20px, calc((100vw - 1120px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(247, 248, 240, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    :root[data-theme="dark"] .topbar { background: rgba(26, 34, 42, 0.85); }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; text-decoration: none; color: var(--text-main); }
+    .brand img { width: 24px; height: 24px; }
+    
+    .topbar-right { display: flex; gap: 12px; align-items: center; }
+    
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
+      width: 36px; height: 36px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .back-link {
+      color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px;
+      font-family: 'Share Tech', monospace; display: flex; align-items: center; gap: 6px;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* --- LAYOUT --- */
+    .container {
+      width: min(1000px, calc(100% - 24px));
+      margin: 24px auto;
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center;
+    }
+
+    .hero { text-align: center; margin-bottom: 24px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 44px); margin-bottom: 8px; }
+    .hero p { color: var(--text-muted); font-size: 16px; }
+
+    /* --- TABS --- */
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--accent);
+      padding: 8px 20px; border-radius: 30px; font-family: 'Share Tech', monospace;
+      text-transform: uppercase; font-size: 14px;
+    }
+    .tab[aria-selected="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+    /* --- GAME UI --- */
+    .game-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+      width: fit-content; max-width: 100%;
+    }
+
+    .game-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; gap: 16px; flex-wrap: wrap; width: 100%;
+    }
+
+    .stat-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg); padding: 8px 12px; border-radius: 4px;
+      border: 1px solid var(--border); font-family: 'Share Tech', monospace;
+      font-size: 15px; color: var(--accent); min-width: 90px; justify-content: center;
+    }
+    .stat-box svg { width: 16px; height: 16px; color: var(--text-muted); }
+
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    
+    .btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--accent);
+      padding: 8px 14px; font-weight: 600; font-family: 'Share Tech', monospace;
+      text-transform: uppercase; font-size: 13px; transition: .15s; border-radius: 4px;
+    }
+    .btn:hover { background: var(--highlight); border-color: var(--accent); }
+    .btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .difficulty-select {
+      background: var(--bg); border: 1px solid var(--border); color: var(--accent);
+      padding: 8px 12px; font-family: 'Share Tech', monospace;
+      font-size: 13px; outline: none; cursor: pointer; text-transform: uppercase; border-radius: 4px;
+    }
+
+    .custom-inputs {
+      display: none; gap: 8px; align-items: center; margin-bottom: 16px;
+      font-family: 'Share Tech', monospace; font-size: 13px; color: var(--text-muted);
+    }
+    .custom-inputs input {
+      width: 60px; padding: 6px; border: 1px solid var(--border); border-radius: 4px;
+      font-family: 'Share Tech', monospace; font-size: 14px; text-align: center;
+      background: var(--bg); color: var(--accent); outline: none;
+    }
+
+    .lives-display { display: flex; gap: 4px; margin-left: 8px; }
+    .lives-display svg { width: 14px; height: 14px; color: var(--danger); }
+    .lives-display svg.lost { opacity: 0.2; }
+
+    /* --- BOARD --- */
+    .board-wrapper {
+      position: relative; background: var(--border); padding: 4px;
+      border-radius: 6px; overflow: auto; max-width: 100%; margin-bottom: 16px;
+    }
+
+    .board {
+      display: grid; gap: 2px; background: var(--border); border-radius: 4px; overflow: hidden;
+    }
+
+    .cell {
+      width: 32px; height: 32px; background: var(--cell); border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Share Tech', monospace; font-weight: 700; font-size: 18px;
+      cursor: pointer; position: relative; border: 1px solid var(--cell-border);
+    }
+    .cell svg { width: 18px; height: 18px; pointer-events: none; }
+
+    .cell:hover:not(.open):not(.flagged) { background: var(--cell-hover); }
+    
+    .cell.open {
+      background: var(--cell-open); cursor: default; border-color: var(--cell-open-border);
+    }
+    
+    .cell.flagged { background: var(--bg); }
+    .cell.boom { background: var(--danger); border-color: var(--danger); }
+    .cell.wrong { background: var(--danger); border-color: var(--danger); }
+
+    .cell.num-1 { color: var(--num-1); }
+    .cell.num-2 { color: var(--num-2); }
+    .cell.num-3 { color: var(--num-3); }
+    .cell.num-4 { color: var(--num-4); }
+    .cell.num-5 { color: var(--num-5); }
+    .cell.num-6 { color: var(--num-6); }
+    .cell.num-7 { color: var(--num-7); }
+    .cell.num-8 { color: var(--num-8); }
+
+    /* --- OVERLAY --- */
+    .overlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(36, 66, 92, 0.9); backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      text-align: center; padding: 20px; border-radius: 6px;
+    }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+    .overlay h2 { color: #fff; font-size: 24px; margin-bottom: 8px; }
+    .overlay p { color: var(--highlight); font-family: 'Share Tech', monospace; font-size: 15px; margin-bottom: 20px; }
+    .overlay .btn { background: var(--highlight); color: var(--accent); border-color: var(--highlight); }
+    .overlay .btn:hover { background: #fff; }
+
+    /* --- TUTORIALS --- */
+    .tile-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+      width: 100%; max-width: 800px;
+    }
+    .tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 24px; text-align: left; transition: .15s;
+    }
+    .tile:hover { border-color: var(--accent); }
+    .tile h3 { font-size: 18px; margin-bottom: 8px; }
+    .tile p { color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .tile .status { font-family: 'Share Tech', monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; margin-top: 12px; }
+
+    .study {
+      width: 100%; max-width: 800px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; padding: 32px;
+    }
+    .study h2 { font-size: 24px; margin-bottom: 16px; }
+    .study p, .study li { font-size: 16px; line-height: 1.7; color: var(--text-main); margin-bottom: 12px; }
+    .study ul { padding-left: 20px; }
+    .study .back-btn { background: none; border: none; color: var(--accent); font-family: 'Share Tech', monospace; font-size: 14px; margin-bottom: 16px; cursor: pointer; }
+
+    .figure {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 16px; margin: 16px 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .figure figcaption { flex: 1; min-width: 200px; font-size: 14px; color: var(--text-muted); }
+    .figure .mini-board { display: grid; gap: 2px; }
+    .figure .mini-cell {
+      width: 28px; height: 28px; background: var(--cell); border: 1px solid var(--cell-border);
+      display: flex; align-items: center; justify-content: center; font-family: 'Share Tech', monospace; font-size: 14px; font-weight: 700;
+    }
+    .figure .mini-cell.open { background: var(--cell-open); border-color: var(--cell-open-border); }
+
+    @media (max-width: 600px) {
+      .game-panel { padding: 12px; }
+      .cell { width: 28px; height: 28px; font-size: 16px; }
+      .cell svg { width: 16px; height: 16px; }
+      .stat-box { padding: 6px 10px; min-width: 80px; font-size: 13px; }
+      .controls { gap: 6px; }
+      .btn, .difficulty-select { padding: 6px 10px; font-size: 12px; }
+      .study { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="dashboard.html">
+      <img src="icon.png" alt="Knoodle">
+      Knoodle
+    </a>
+    <div class="topbar-right">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+        <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+      <a href="dashboard.html" class="back-link">&lt;- Back</a>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section id="homeView" class="view active" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+      <div class="hero">
+        <h1>Minesweeper</h1>
+        <p>Deductive logic. No guessing.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-play" aria-selected="true" onclick="showTab('play')">Play</button>
+        <button class="tab" role="tab" id="tab-learn" aria-selected="false" onclick="showTab('learn')">Tutorials</button>
+      </div>
+
+      <div id="pane-play" class="game-panel">
+        
+        <div class="game-header">
+          <div class="stat-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+            <span id="timerDisplay">00:00</span>
+          </div>
+
+          <div class="controls">
+            <button class="btn" id="flagBtn" onclick="toggleFlagMode()">Flag</button>
+            <button class="btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+            <select class="difficulty-select" id="difficulty" onchange="changeDifficulty()">
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="custom">Custom</option>
+            </select>
+            <button class="btn btn-primary" onclick="initGame()">Restart</button>
+          </div>
+
+          <div class="stat-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+            <span id="mineCounter">0</span>
+            <div class="lives-display" id="livesDisplay"></div>
+          </div>
+        </div>
+
+        <div class="custom-inputs" id="customInputs">
+          <span>Rows <input type="number" id="inpRows" value="12" min="5" max="30"></span>
+          <span>Cols <input type="number" id="inpCols" value="12" min="5" max="30"></span>
+          <span>Mines <input type="number" id="inpMines" value="20" min="1" max="800"></span>
+        </div>
+
+        <div class="board-wrapper" id="boardWrapper">
+          <div class="board" id="board"></div>
+          <div class="overlay" id="overlay">
+            <h2 id="ovTitle">Game Over</h2>
+            <p id="ovSub">You hit a mine.</p>
+            <button class="btn" onclick="initGame()">Play Again</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="pane-learn" class="hidden" style="width: 100%; display: flex; justify-content: center;">
+        <div class="tile-grid" id="lessonList"></div>
+      </div>
+    </section>
+
+    <section id="studyView" class="hidden" style="width: 100%; display: flex; justify-content: center;">
+      <div class="study" id="studyBody"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    
+    const SVG_MINE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5" fill="currentColor"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"></path></svg>`;
+    const SVG_FLAG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" fill="currentColor"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>`;
+    const SVG_WRONG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+    const SVG_HEART = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>`;
+
+    // --- THEME ---
+    const themeToggle = $('themeToggle');
+    const iconMoon = $('iconMoon');
+    const iconSun = $('iconSun');
+    const root = document.documentElement;
+
+    function updateIcon(theme) {
+      if (theme === 'dark') { iconMoon.style.display = 'none'; iconSun.style.display = 'block'; }
+      else { iconMoon.style.display = 'block'; iconSun.style.display = 'none'; }
+    }
+    let savedTheme = 'light';
+    try {
+      if (localStorage.getItem('knoodle-theme')) savedTheme = localStorage.getItem('knoodle-theme');
+      else if (window.matchMedia('(prefers-color-scheme: dark)').matches) savedTheme = 'dark';
+    } catch (e) {}
+    root.setAttribute('data-theme', savedTheme);
+    updateIcon(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const newTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', newTheme);
+      updateIcon(newTheme);
+      try { localStorage.setItem('knoodle-theme', newTheme); } catch (e) {}
+    });
+
+    // --- AUDIO ---
+    const AudioFX = {
+      ctx: null, muted: false,
+      init() { if (!this.ctx) try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} },
+      play(type) {
+        this.init(); if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(600, t); gain.gain.setValueAtTime(0.05, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1); osc.start(t); osc.stop(t + 0.1);
+        } else if (type === 'flag') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(800, t); gain.gain.setValueAtTime(0.05, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1); osc.start(t); osc.stop(t + 0.1);
+        } else if (type === 'boom') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, t); gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4); osc.start(t); osc.stop(t + 0.4);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.connect(g); g.connect(this.ctx.destination);
+            o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.1);
+            g.gain.setValueAtTime(0.05, t + i * 0.1); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.3);
+            o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+          });
+        }
+      }
+    };
+
+    // --- STATE ---
+    const DIFFICULTIES = {
+      easy: { rows: 9, cols: 9, mines: 8 },
+      medium: { rows: 16, cols: 16, mines: 40 },
+      hard: { rows: 16, cols: 30, mines: 99 }
+    };
+
+    let state = {
+      rows: 9, cols: 9, totalMines: 8,
+      grid: [], flags: 0, revealed: 0,
+      isOver: false, isPaused: false, isFirstClick: true,
+      startTime: 0, timerInt: null, pausedAt: 0,
+      flagMode: false, lives: 3,
+      currentDiff: 'easy'
+    };
+
+    // --- INIT ---
+    function initGame() {
+      const diffKey = $('difficulty').value;
+      state.currentDiff = diffKey;
+
+      if (diffKey === 'custom') {
+        $('customInputs').style.display = 'flex';
+        state.rows = clamp(parseInt($('inpRows').value) || 12, 5, 30);
+        state.cols = clamp(parseInt($('inpCols').value) || 12, 5, 30);
+        state.totalMines = clamp(parseInt($('inpMines').value) || 20, 1, (state.rows * state.cols) - 9);
+      } else {
+        $('customInputs').style.display = 'none';
+        const d = DIFFICULTIES[diffKey];
+        state.rows = d.rows;
+        state.cols = d.cols;
+        state.totalMines = d.mines;
+      }
+
+      state.grid = [];
+      state.flags = 0;
+      state.revealed = 0;
+      state.isOver = false;
+      state.isPaused = false;
+      state.isFirstClick = true;
+      state.lives = 3;
+      state.startTime = 0;
+      state.pausedAt = 0;
+      
+      clearInterval(state.timerInt);
+      state.timerInt = null;
+      $('timerDisplay').textContent = '00:00';
+      $('overlay').classList.remove('show');
+      $('pauseBtn').textContent = 'Pause';
+      $('boardWrapper').style.filter = 'none';
+      $('boardWrapper').style.pointerEvents = 'auto';
+      
+      const boardEl = $('board');
+      boardEl.style.gridTemplateColumns = `repeat(${state.cols}, 1fr)`;
+      boardEl.innerHTML = '';
+
+      for (let r = 0; r < state.rows; r++) {
+        let row = [];
+        for (let c = 0; c < state.cols; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          
+          cell.addEventListener('click', () => {
+            if (state.isPaused) return;
+            if (state.flagMode) handleFlag(r, c);
+            else handleReveal(r, c);
+          });
+          cell.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (state.isPaused) return;
+            handleFlag(r, c);
+          });
+
+          let touchStart = 0;
+          cell.addEventListener('touchstart', (e) => { touchStart = Date.now(); }, { passive: true });
+          cell.addEventListener('touchend', (e) => {
+            if (Date.now() - touchStart > 400) {
+              e.preventDefault();
+              if (state.isPaused) return;
+              handleFlag(r, c);
+            }
+          });
+
+          boardEl.appendChild(cell);
+          row.push({ el: cell, r: r, c: c, isMine: false, isRevealed: false, isFlagged: false, count: 0 });
+        }
+        state.grid.push(row);
+      }
+      
+      $('flagBtn').classList.remove('active');
+      state.flagMode = false;
+      updateStats();
+      updateLives();
+    }
+
+    function changeDifficulty() {
+      if ($('difficulty').value === 'custom') {
+        $('customInputs').style.display = 'flex';
+      } else {
+        $('customInputs').style.display = 'none';
+        initGame();
+      }
+    }
+
+    // --- TIMER ---
+    function startTimer() {
+      if (state.timerInt) return;
+      if (state.startTime === 0) state.startTime = Date.now();
+      state.timerInt = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+        const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const s = String(elapsed % 60).padStart(2, '0');
+        $('timerDisplay').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function togglePause() {
+      if (state.isOver) return;
+      state.isPaused = !state.isPaused;
+      
+      if (state.isPaused) {
+        state.pausedAt = Date.now();
+        clearInterval(state.timerInt);
+        state.timerInt = null;
+        $('pauseBtn').textContent = 'Resume';
+        $('boardWrapper').style.filter = 'blur(6px)';
+        $('boardWrapper').style.pointerEvents = 'none';
+      } else {
+        if (state.startTime > 0) {
+          state.startTime += (Date.now() - state.pausedAt);
+          startTimer();
+        }
+        $('pauseBtn').textContent = 'Pause';
+        $('boardWrapper').style.filter = 'none';
+        $('boardWrapper').style.pointerEvents = 'auto';
+      }
+    }
+
+    // --- GAME LOGIC ---
+    function placeMines(safeR, safeC) {
+      let placed = 0;
+      while (placed < state.totalMines) {
+        const r = Math.floor(Math.random() * state.rows);
+        const c = Math.floor(Math.random() * state.cols);
+        if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+        
+        if (!state.grid[r][c].isMine) {
+          state.grid[r][c].isMine = true;
+          placed++;
+        }
+      }
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          if (state.grid[r][c].isMine) continue;
+          let count = 0;
+          getNeighbors(r, c).forEach(n => { if (n.isMine) count++; });
+          state.grid[r][c].count = count;
+        }
+      }
+    }
+
+    function getNeighbors(r, c) {
+      r = parseInt(r, 10); c = parseInt(c, 10);
+      const list = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols) {
+            list.push(state.grid[nr][nc]);
+          }
+        }
+      }
+      return list;
+    }
+
+    function handleReveal(r, c) {
+      if (state.isOver) return;
+      const cell = state.grid[r][c];
+      if (cell.isRevealed || cell.isFlagged) return;
+
+      if (state.isFirstClick) {
+        state.isFirstClick = false;
+        placeMines(r, c);
+        startTimer();
+      }
+
+      if (cell.isMine) {
+        cell.el.classList.add('open', 'boom');
+        cell.el.innerHTML = SVG_MINE;
+        state.lives--;
+        updateLives();
+        AudioFX.play('boom');
+        
+        if (state.lives <= 0) {
+          endGame(false);
+        } else {
+          cell.isFlagged = true;
+          cell.el.classList.add('flagged');
+          state.flags++;
+          updateStats();
+        }
+      } else {
+        AudioFX.play('click');
+        revealCell(r, c);
+        checkWin();
+      }
+    }
+
+    function revealCell(r, c) {
+      r = parseInt(r, 10); c = parseInt(c, 10);
+      const cell = state.grid[r][c];
+      if (!cell || cell.isRevealed || cell.isFlagged || cell.isMine) return;
+
+      cell.isRevealed = true;
+      cell.el.classList.add('open');
+      state.revealed++;
+
+      if (cell.count > 0) {
+        cell.el.textContent = cell.count;
+        cell.el.classList.add('num-' + cell.count);
+      } else {
+        getNeighbors(r, c).forEach(n => {
+          revealCell(n.el.dataset.r, n.el.dataset.c);
+        });
+      }
+    }
+
+    function handleFlag(r, c) {
+      if (state.isOver) return;
+      const cell = state.grid[r][c];
+      if (cell.isRevealed) return;
+
+      if (!cell.isFlagged) {
+        if (state.flags >= state.totalMines) return;
+        cell.isFlagged = true;
+        cell.el.classList.add('flagged');
+        cell.el.innerHTML = SVG_FLAG;
+        state.flags++;
+      } else {
+        cell.isFlagged = false;
+        cell.el.classList.remove('flagged');
+        cell.el.innerHTML = '';
+        state.flags--;
+      }
+      AudioFX.play('flag');
+      updateStats();
+    }
+
+    function updateStats() {
+      $('mineCounter').textContent = state.totalMines - state.flags;
+    }
+
+    function updateLives() {
+      const el = $('livesDisplay');
+      el.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        el.innerHTML += i < state.lives ? SVG_HEART : `<span style="opacity:0.2">${SVG_HEART}</span>`;
+      }
+    }
+
+    function checkWin() {
+      const safeCells = (state.rows * state.cols) - state.totalMines;
+      if (state.revealed >= safeCells) endGame(true);
+    }
+
+    function endGame(isWin) {
+      state.isOver = true;
+      clearInterval(state.timerInt);
+      state.timerInt = null;
+      
+      if (isWin) {
+        AudioFX.play('win');
+        saveStats(true);
+      } else {
+        saveStats(false);
+      }
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (isWin && cell.isMine && !cell.isFlagged) {
+            cell.el.classList.add('flagged');
+            cell.el.innerHTML = SVG_FLAG;
+          } else if (!isWin) {
+            if (cell.isMine && !cell.isFlagged) {
+              cell.el.classList.add('open', 'boom');
+              cell.el.innerHTML = SVG_MINE;
+            } else if (!cell.isMine && cell.isFlagged) {
+              cell.el.classList.add('open', 'wrong');
+              cell.el.innerHTML = SVG_WRONG;
+            }
+          }
+        }
+      }
+
+      $('ovTitle').textContent = isWin ? 'Victory' : 'Game Over';
+      $('ovSub').textContent = isWin ? 'Board cleared.' : 'You ran out of lives.';
+      $('overlay').classList.add('show');
+    }
+
+    function saveStats(won) {
+      try {
+        const stats = JSON.parse(localStorage.getItem('knoodle_ms_stats')) || { played: 0, won: 0, streak: 0 };
+        stats.played++;
+        if (won) {
+          stats.won++;
+          stats.streak++;
+        } else {
+          stats.streak = 0;
+        }
+        localStorage.setItem('knoodle_ms_stats', JSON.stringify(stats));
+        
+        if (won && state.currentDiff !== 'custom') {
+          const time = Math.floor((Date.now() - state.startTime) / 1000);
+          const key = `knoodle_ms_best_${state.currentDiff}`;
+          const currentBest = parseInt(localStorage.getItem(key)) || Infinity;
+          if (time < currentBest) {
+            localStorage.setItem(key, time);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // --- UI CONTROLS ---
+    $('flagBtn').addEventListener('click', (e) => {
+      state.flagMode = !state.flagMode;
+      e.currentTarget.classList.toggle('active', state.flagMode);
+    });
+
+    // --- TUTORIALS ---
+    const LESSONS = [
+      { id: 'basics', title: 'The Basics', blurb: 'What the numbers mean and how to flag mines.' },
+      { id: 'patterns', title: 'Reading Patterns', blurb: 'The 1-2-1 pattern and how to read walls.' }
+    ];
+
+    function showTab(name) {
+      ['play', 'learn'].forEach(t => {
+        $('pane-' + t).classList.toggle('hidden', t !== name);
+        $('tab-' + t).setAttribute('aria-selected', String(t === name));
+      });
+      if (name === 'learn') renderLessonList();
+    }
+
+    function renderLessonList() {
+      $('lessonList').innerHTML = LESSONS.map((l, i) => `
+        <div class="tile" onclick="openLesson(${i})">
+          <h3>${l.title}</h3>
+          <p>${l.blurb}</p>
+          <div class="status">Open &gt;</div>
+        </div>
+      `).join('');
+    }
+
+    function openLesson(i) {
+      const l = LESSONS[i];
+      const body = $('studyBody');
+      
+      if (i === 0) {
+        body.innerHTML = `
+          <button class="back-btn" onclick="closeStudy()">&lt;- Back to menu</button>
+          <h2>The Basics</h2>
+          <p>Hidden somewhere on the board are mines. Reveal every square that <b>isn't</b> a mine and you win. Reveal a mine and you lose a life. Lose all three and the game is over.</p>
+          <p>A revealed number tells you how many mines touch that square, counting all <b>8 neighbours</b> including diagonals. A blank square means zero, so the game opens its neighbours for you.</p>
+          <div class="figure">
+            <div class="mini-board" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="mini-cell open">1</div><div class="mini-cell open">1</div><div class="mini-cell open">1</div>
+              <div class="mini-cell open">1</div><div class="mini-cell"></div><div class="mini-cell open">1</div>
+              <div class="mini-cell open">1</div><div class="mini-cell open">1</div><div class="mini-cell open">1</div>
+            </div>
+            <figcaption>Every number here is a 1 and each touches only the middle square. So the middle one must be a mine.</figcaption>
+          </div>
+          <p><b>Flag</b> squares you know are mines. Right-click, long-press, or turn on Flag mode. Once a number has as many flags around it as its value, click the number and the rest of its neighbours open at once.</p>
+          <p>Your first click is always safe, so you never lose on move one.</p>
+        `;
+      } else {
+        body.innerHTML = `
+          <button class="back-btn" onclick="closeStudy()">&lt;- Back to menu</button>
+          <h2>Reading Patterns</h2>
+          <p>You almost never need to guess. Look at one number and ask: <i>how many of its hidden neighbours must be mines?</i></p>
+          <p><b>The 1-2-1 pattern.</b> A row of 1, 2, 1 along a cleared edge:</p>
+          <div class="figure">
+            <div class="mini-board" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell open">1</div><div class="mini-cell open">2</div><div class="mini-cell open">1</div>
+              <div class="mini-cell open"></div><div class="mini-cell open"></div><div class="mini-cell open"></div>
+            </div>
+            <figcaption>The 2 touches all three hidden squares and needs two mines. Each 1 touches only two of them.</figcaption>
+          </div>
+          <p>Each 1 gets just one mine, so the middle square can't hold one. The two ends are mines:</p>
+          <div class="figure">
+            <div class="mini-board" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="mini-cell" style="color: var(--danger); border-color: var(--danger);">F</div><div class="mini-cell" style="border-color: var(--success);"></div><div class="mini-cell" style="color: var(--danger); border-color: var(--danger);">F</div>
+              <div class="mini-cell open">1</div><div class="mini-cell open">2</div><div class="mini-cell open">1</div>
+              <div class="mini-cell open"></div><div class="mini-cell open"></div><div class="mini-cell open"></div>
+            </div>
+            <figcaption>Red outline: mine. Green outline: safe to click.</figcaption>
+          </div>
+          <p>If you're stuck, don't guess near a spot you can't read. Look somewhere else first. A new opening often explains the stuck part.</p>
+        `;
+      }
+      
+      $('homeView').classList.add('hidden');
+      $('studyView').classList.remove('hidden');
+    }
+
+    function closeStudy() {
+      $('studyView').classList.add('hidden');
+      $('homeView').classList.remove('hidden');
+    }
+
+    // Start
+    initGame();
+  </script>
+</body>
+</html>
