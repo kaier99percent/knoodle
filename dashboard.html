@@ -3,74 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — Knoodle</title>
+  <title>Workspace — Knoodle</title>
 
   <link rel="icon" type="image/png" href="icon.png">
 
-  <!-- fonty font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Share+Tech&display=swap" rel="stylesheet">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
 
   <style>
-    /* --- oooh variables --- */
     :root[data-theme="light"] {
-      --bg: #fef8f0; --surface: #fffdf8; --text-main: #4a3f38;
-      --text-muted: #9b8877; --border: #f0e4d4; --primary: #dd7860;
-      --primary-hover: #b85a44; --primary-light: #fce8dc; --icon-border: #e8c9b8;
-      --card-shadow: 0 4px 15px rgba(200, 140, 100, 0.05);
-      --btn-text: #ffffff;
-      /* stat colours */
-      --stat-solid-bg: #e9f3e1; --stat-solid-color: #4f7a3a;
-      --stat-shaky-bg: #fdf5e2; --stat-shaky-color: #a87d24;
-      --stat-due-bg: #e6f0f4;   --stat-due-color: #3f6b7d;
-      /* Errorssss */
-      --error-bg: #fcebe8; --error-border: #f0b6ad; --error-text: #a8453a;
+      --bg: #F7F8F0;
+      --surface: #ffffff;
+      --text-main: #355872;
+      --text-muted: #5a7d9a;
+      --border: #7AAACE;
+      --accent: #355872;
+      --accent-hover: #24425c;
+      --highlight: #9CD5FF;
+      --danger: #c94f4f;
+      --sidebar-width: 240px;
     }
 
     :root[data-theme="dark"] {
-      --bg: #1a1816; --surface: #24211e; --text-main: #f0ebe1;
-      --text-muted: #9c9691; --border: #3a342f; --primary: #e68b73;
-      --primary-hover: #f2a38d; --primary-light: #3a2a24; --icon-border: #4a3830;
-      --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-      --btn-text: #1a1816;
-      /* stat colours - dark */
-      --stat-solid-bg: #1e2a1a; --stat-solid-color: #b8dd9f;
-      --stat-shaky-bg: #2e251a; --stat-shaky-color: #f0d99a;
-      --stat-due-bg: #1a2429;   --stat-due-color: #a9cfe0;
-      /* Error - dark */
-      --error-bg: #2e1a1a; --error-border: #4a1f1f; --error-text: #f0b6ad;
-    }
-
-    :root {
-      --radius-a: 16px 20px 18px 22px;
-      --radius-b: 20px 16px 22px 18px;
-      --radius-c: 18px 22px 16px 20px;
-      --sidebar-width: 260px;
+      --bg: #1a222a;
+      --surface: #243140;
+      --text-main: #F7F8F0;
+      --text-muted: #9CD5FF;
+      --border: #355872;
+      --accent: #9CD5FF;
+      --accent-hover: #7AAACE;
+      --highlight: #355872;
+      --danger: #ff6b6b;
     }
 
     * { 
-      box-sizing: border-box; margin: 0; padding: 0; 
-      transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
     }
 
     body {
-      font-family: "Nunito", system-ui, sans-serif;
+      font-family: 'Outfit', sans-serif;
       background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 10%, var(--highlight) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, var(--border) 0%, transparent 40%);
+      background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      background-image: 
-        radial-gradient(circle at 20% 10%, rgba(221, 120, 96, 0.03) 0, transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(127, 176, 105, 0.03) 0, transparent 40%),
-        linear-gradient(rgba(177, 202, 210, 0.06) 1px, transparent 1px);
-      background-size: auto, auto, 100% 34px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* --- Sidebar, can i get a drink pls --- */
+    h1, h2, h3 { font-family: 'Outfit', sans-serif; font-weight: 700; letter-spacing: -0.5px; }
+    button { cursor: pointer; font: inherit; }
+    a { text-decoration: none; color: inherit; }
+
     .sidebar {
       width: var(--sidebar-width);
       background: var(--surface);
@@ -80,461 +73,396 @@
       top: 0;
       display: flex;
       flex-direction: column;
-      padding: 24px;
+      padding: 20px 12px;
       z-index: 100;
     }
 
     .brand {
       display: flex; align-items: center; gap: 10px;
-      color: var(--text-main); font-weight: 850; font-size: 24px;
-      text-decoration: none; margin-bottom: 28px; flex-shrink: 0;
+      font-weight: 800; font-size: 20px;
+      padding: 8px 12px 20px;
+      border-bottom: 1px solid var(--bg);
+      margin-bottom: 16px;
     }
-    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    .brand img { width: 22px; height: 22px; }
 
-    /* the nav now needs to scroll — lots of subjects */
     .nav-links {
-      display: flex; flex-direction: column; gap: 6px; flex: 1;
-      overflow-y: auto; min-height: 0;
-      margin: 0 -8px; padding: 0 8px 8px;
+      display: flex; flex-direction: column; gap: 2px;
+      flex: 1; overflow-y: auto;
       scrollbar-width: thin;
-      scrollbar-color: var(--icon-border) transparent;
     }
-    .nav-links::-webkit-scrollbar { width: 6px; }
-    .nav-links::-webkit-scrollbar-thumb { background: var(--icon-border); border-radius: 99px; }
-    .nav-links::-webkit-scrollbar-track { background: transparent; }
+    .nav-links::-webkit-scrollbar { width: 4px; }
+    .nav-links::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
     .nav-label {
-      font-size: 11px; font-weight: 800; letter-spacing: 1.3px;
-      text-transform: uppercase; color: var(--text-muted);
-      padding: 16px 16px 4px; opacity: 0.85; flex-shrink: 0;
+      font-family: 'Share Tech', monospace;
+      font-size: 11px; text-transform: uppercase;
+      color: var(--border); padding: 14px 12px 6px;
+      letter-spacing: 0.5px;
     }
     
     .nav-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 11px 16px; border-radius: 12px;
-      color: var(--text-muted); font-weight: 700; font-size: 14.5px;
-      text-decoration: none; cursor: pointer;
-      transition: all 0.2s;
-      /* Button-specific resets */
-      width: 100%;
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      text-align: left;
-      flex-shrink: 0;
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 4px;
+      color: var(--text-muted); font-weight: 500; font-size: 14px;
+      cursor: pointer; border: none; background: transparent;
+      width: 100%; text-align: left;
+      transition: all 0.15s;
     }
-
-    .nav-item:hover {
-      background: var(--bg); color: var(--text-main);
-    }
-
-    .nav-item.active {
-      background: var(--primary-light); color: var(--primary);
-    }
-
-    .nav-item svg { width: 20px; height: 20px; stroke-width: 2.5; flex-shrink: 0; }
+    .nav-item:hover { background: var(--bg); color: var(--text-main); }
+    .nav-item.active { background: var(--highlight); color: var(--accent); font-weight: 600; }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
 
     .sidebar-footer {
-      margin-top: auto; padding-top: 16px; border-top: 1px dashed var(--border);
-      display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+      margin-top: auto; padding-top: 16px;
+      border-top: 1px solid var(--bg);
+      display: flex; flex-direction: column; gap: 8px;
     }
 
-    .legal-links {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 0 12px;
-      margin-bottom: 10px;
-    }
-
+    .legal-links { display: flex; gap: 12px; padding: 0 12px; }
     .legal-links a {
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      transition: color 0.2s;
+      color: var(--text-muted); font-size: 11px; font-family: 'Share Tech', monospace;
     }
-
-    .legal-links a:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
+    .legal-links a:hover { color: var(--accent); text-decoration: underline; }
 
     .logout-btn {
-      display: flex; align-items: center; gap: 10px;
-      width: 100%; padding: 12px; border: none; background: transparent;
-      color: var(--text-muted); font-family: inherit; font-weight: 700; font-size: 15px;
-      cursor: pointer; border-radius: 12px;
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted); font-weight: 500; font-size: 13px;
+      cursor: pointer; border-radius: 4px; transition: all 0.15s;
+      font-family: 'Share Tech', monospace; text-transform: uppercase;
     }
-    .logout-btn:hover { background: var(--error-bg); color: var(--error-text); }
+    .logout-btn:hover { background: var(--bg); color: var(--text-main); }
 
-    /* --- main --- */
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
-    /* --- Top --- */
     .topbar {
-      height: 70px;
-      padding: 0 40px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
+      height: 64px; padding: 0 32px;
+      display: flex; align-items: center; justify-content: flex-end;
       border-bottom: 1px solid var(--border);
-      background: rgba(254, 248, 240, 0.8);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      background: rgba(247, 248, 240, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 50;
     }
-    :root[data-theme="dark"] .topbar { background: rgba(26, 24, 22, 0.8); }
+    :root[data-theme="dark"] .topbar { background: rgba(26, 34, 42, 0.85); }
 
-    .topbar-actions { display: flex; align-items: center; gap: 16px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
 
-    .theme-toggle {
-      background: var(--surface); border: 1.5px solid var(--border); color: var(--text-main);
-      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
+      width: 36px; height: 36px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
-
-    /* logout icon shows only on mobile */
-    .mobile-logout { display: none; }
-    .mobile-logout:hover { background: var(--error-bg); color: var(--error-text); border-color: var(--error-border); }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .user-avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--primary-light); color: var(--primary);
+      width: 36px; height: 36px; border-radius: 4px;
+      background: var(--accent); color: var(--bg);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 850; font-size: 16px; border: 1.5px solid var(--icon-border);
+      font-weight: 700; font-size: 15px;
     }
 
-    /* --- View --- */
     .content-area {
-      padding: 40px;
+      padding: 32px;
       max-width: 1000px;
       margin: 0 auto;
       width: 100%;
     }
 
-    .view { display: none; animation: fadeIn 0.3s ease; }
-    .view.active { display: block; }
-
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* --- Error popup --- */
-    .error-banner {
-      display: none;
-      background: var(--error-bg);
-      border: 1.5px solid var(--error-border);
-      color: var(--error-text);
-      padding: 20px 24px;
-      border-radius: var(--radius-c);
-      font-weight: 700;
-      font-size: 15px;
-      line-height: 1.5;
-      margin-bottom: 24px;
+    .page-title {
+      font-size: 32px;
+      margin-bottom: 6px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -1px;
     }
-    .error-banner strong { display: block; font-size: 16px; margin-bottom: 4px; }
-
-    /* --- home --- */
-    .welcome-header { margin-bottom: 32px; }
-
-    .date-chip {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
+    .page-sub {
+      font-family: 'Share Tech', monospace;
+      font-size: 14px; color: var(--text-muted);
       text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 24px;
+      padding-top: 12px;
     }
 
-    .welcome-header h1 { font-size: 36px; font-weight: 850; color: var(--text-main); margin-bottom: 8px; }
-    .welcome-header h1 span { color: var(--primary); }
-    .welcome-header .welcome-sub { font-size: 16px; color: var(--text-muted); font-weight: 600; }
-
-    /* --- stat cards --- */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
       margin-bottom: 20px;
     }
-    
-    .stat-card {
-      background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: var(--radius-c); padding: 22px;
-      display: flex; align-items: center; gap: 18px;
-      box-shadow: var(--card-shadow);
-      transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stat-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(200, 140, 100, 0.12);
+
+    .card-header {
+      font-family: 'Share Tech', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .stat-icon {
-      width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
+    .btn {
+      border: 0;
+      border-radius: 4px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-family: 'Share Tech', monospace;
+      text-transform: uppercase;
+      font-size: 14px;
+      transition: .15s;
+      display: inline-block;
+      text-align: center;
     }
-    .stat-icon.solid { background: var(--stat-solid-bg); color: var(--stat-solid-color); }
-    .stat-icon.shaky { background: var(--stat-shaky-bg); color: var(--stat-shaky-color); }
-    .stat-icon.due   { background: var(--stat-due-bg);   color: var(--stat-due-color); }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg); color: var(--accent); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--highlight); }
 
-    .stat-info h3 { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
-    .stat-info p { font-size: 27px; font-weight: 850; color: var(--text-main); line-height: 1.1; margin-top: 4px; }
-    .stat-info small { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 3px; }
-
-    /* --- philosophy note --- */
-    .learning-note {
-      display: flex; align-items: flex-start; gap: 10px;
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 18px;
-      font-size: 13.5px; font-weight: 700; color: var(--text-muted);
-      line-height: 1.5; margin-bottom: 28px;
-    }
-    .learning-note svg { flex-shrink: 0; color: var(--primary); margin-top: 1px; }
-
-    /* --- generic section card --- */
-    .section-card {
+    /* --- NEW: QUOTE CARD --- */
+    .quote-card {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-c);
-      padding: 26px;
-      box-shadow: var(--card-shadow);
+      border-left: 4px solid var(--accent);
+      padding: 24px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quote-text {
+      font-size: 18px;
+      line-height: 1.5;
+      font-style: italic;
+      color: var(--text-main);
+    }
+    .quote-author {
+      font-family: 'Share Tech', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* --- NEW: QUICK GRID --- */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
       margin-bottom: 24px;
     }
 
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: .15s;
+      position: relative;
+      overflow: hidden;
     }
-    .section-head h2 { font-size: 19px; font-weight: 850; }
+    .quick-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .quick-card h3 { font-size: 20px; }
+    .quick-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; flex: 1; }
+    .quick-card .arrow { font-family: 'Share Tech', monospace; color: var(--accent); font-size: 16px; margin-top: 8px; font-weight: bold; }
 
-    .section-sub {
-      font-size: 14px; color: var(--text-muted); font-weight: 600;
-      line-height: 1.55; margin-bottom: 20px; max-width: 640px;
+    /* --- TIMER --- */
+    .timer-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px;
     }
 
-    /* --- pills --- */
-    .pill {
-      font-size: 11px; font-weight: 800; text-transform: uppercase;
-      letter-spacing: 0.7px; padding: 5px 11px; border-radius: 999px;
-      background: var(--primary-light); color: var(--primary);
-      white-space: nowrap;
+    .timer-modes {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
-    .pill.soft { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
 
-    /* --- placeholder boxes --- */
-    .placeholder-box {
-      border: 1.5px dashed var(--icon-border);
-      border-radius: var(--radius-a);
-      padding: 26px 22px;
+    .mode-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: 'Share Tech', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      transition: .15s;
+    }
+    .mode-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mode-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+    .timer-display {
+      font-family: 'Share Tech', monospace;
+      font-size: clamp(72px, 14vw, 120px);
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 32px;
+      letter-spacing: 4px;
+    }
+
+    .timer-custom-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      font-family: 'Share Tech', monospace;
+      color: var(--text-muted);
+    }
+    .timer-custom-input input {
+      width: 80px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'Share Tech', monospace;
+      font-size: 16px;
       text-align: center;
       background: var(--bg);
-    }
-    .placeholder-box strong {
-      display: block; font-size: 15px; font-weight: 850;
-      margin-bottom: 6px; color: var(--text-main);
-    }
-    .placeholder-box p {
-      font-size: 14px; color: var(--text-muted); font-weight: 600;
-      line-height: 1.6; max-width: 470px; margin: 0 auto;
+      color: var(--accent);
+      outline: none;
     }
 
-    /* --- continue / in-progress strip --- */
-    .continue-strip {
-      display: flex; align-items: center; gap: 16px;
-      background: var(--bg); border: 1.5px dashed var(--icon-border);
-      border-radius: var(--radius-a); padding: 18px 20px;
+    .timer-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
     }
-    .subject-badge {
-      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
-      background: var(--primary-light); color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 850; font-size: 15px; letter-spacing: 0.5px;
-    }
-    .continue-body { flex: 1; min-width: 0; }
-    .continue-body strong { display: block; font-size: 15px; font-weight: 850; }
-    .continue-body span { display: block; font-size: 13px; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
-    .progress-track {
-      height: 9px; margin-top: 10px; border-radius: 999px; overflow: hidden;
-      background: var(--surface); border: 1px solid var(--border);
-    }
-    .progress-fill { height: 100%; width: 0%; background: var(--primary); border-radius: 999px; transition: width 0.4s ease; }
 
-    /* --- subject grid --- */
-    .subject-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px;
+    .timer-stats {
+      display: flex;
+      gap: 32px;
+      font-family: 'Share Tech', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
     }
-    .subject-tile {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius-a); padding: 18px 16px;
-      display: flex; flex-direction: column; gap: 10px;
-      font-family: inherit; color: var(--text-main); text-align: left;
+    .timer-stats span { color: var(--accent); }
+
+    /* --- GAMES LIST --- */
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .game-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      border-bottom: 1px solid var(--bg);
       cursor: pointer;
-      transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.2s ease, box-shadow 0.2s ease;
-      text-decoration: none;
-    }
-    .subject-tile:hover {
-      transform: translateY(-2px);
-      border-color: var(--icon-border);
-      box-shadow: 0 6px 18px rgba(200, 140, 100, 0.1);
-    }
-    .subject-tile .s-icon {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: var(--primary-light); color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .subject-tile strong { font-size: 15px; font-weight: 850; }
-    .subject-tile span { font-size: 12.5px; color: var(--text-muted); font-weight: 700; }
-
-    /* --- coming soon subject pages --- */
-    .coming-hero {
+      transition: background .15s;
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-b);
-      padding: 44px 30px 38px;
-      text-align: center;
-      box-shadow: var(--card-shadow);
-      margin-bottom: 24px;
     }
-    .coming-icon {
-      width: 64px; height: 64px; border-radius: 18px;
-      background: var(--primary-light); color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 18px;
-    }
-    .coming-hero h1 { font-size: 30px; font-weight: 850; margin-bottom: 10px; }
-    .coming-hero .coming-sub {
-      font-size: 15px; color: var(--text-muted); font-weight: 600;
-      max-width: 480px; margin: 0 auto 18px; line-height: 1.6;
+    .game-row:last-child { border-bottom: none; }
+    .game-row:hover { background: var(--bg); }
+
+    .game-row h4 { font-size: 18px; margin-bottom: 4px; }
+    .game-row p { font-size: 14px; color: var(--text-muted); }
+    
+    .game-row .play-btn {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: 'Share Tech', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
     }
 
-    .plan-list {
-      display: grid; gap: 12px;
-      max-width: 470px; margin: 18px auto 0; text-align: left;
+    /* --- PROFILE --- */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 20px;
     }
-    .plan-list div {
-      display: flex; gap: 11px; align-items: flex-start;
-      font-size: 14px; font-weight: 700; color: var(--text-muted);
-      line-height: 1.5;
-    }
-    .plan-list svg { flex-shrink: 0; color: var(--primary); margin-top: 2px; }
-
-    /* --- quote --- */
-    .quote-card {
-      background: var(--primary-light);
-      border: 1.5px solid var(--icon-border);
-      border-radius: var(--radius-b);
-      padding: 28px 26px;
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .quote-card blockquote {
-      font-size: 17px; font-weight: 800; color: var(--text-main);
-      line-height: 1.55; font-style: italic;
-    }
-    .quote-card cite {
-      display: block; margin-top: 10px; font-size: 13px;
-      font-weight: 700; color: var(--text-muted); font-style: normal;
-    }
-
-    /* --- profile --- */
-    .profile-header { display: flex; align-items: center; gap: 24px; margin-bottom: 40px; }
     .profile-avatar-large {
-      width: 90px; height: 90px; border-radius: 50%;
-      background: var(--primary-light); color: var(--primary);
+      width: 72px; height: 72px;
+      background: var(--accent); color: var(--bg);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 850; font-size: 36px; border: 3px solid var(--icon-border);
+      font-size: 28px; font-weight: 800;
+      border-radius: 6px;
       flex-shrink: 0;
     }
-    .profile-info h1 { font-size: 32px; font-weight: 850; }
-    .profile-info p { font-size: 15px; color: var(--text-muted); font-weight: 700; }
-
-    .profile-tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 1.5px solid var(--border); padding-bottom: 15px; overflow-x: auto; }
-    .profile-tab {
-      background: transparent; border: none; padding: 10px 18px;
-      font-family: inherit; font-size: 15px; font-weight: 800; color: var(--text-muted);
-      cursor: pointer; border-radius: 20px; white-space: nowrap;
-    }
-    .profile-tab.active { background: var(--primary-light); color: var(--primary); }
-
-    .profile-content {
-      background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: var(--radius-c); padding: 30px; box-shadow: var(--card-shadow);
+    .profile-header h1 { font-size: 22px; margin-bottom: 2px; }
+    .profile-header p {
+      font-family: 'Share Tech', monospace;
+      color: var(--text-muted);
+      font-size: 14px;
     }
 
-    .tab-pane { display: none; animation: fadeIn 0.3s ease; }
-    .tab-pane.active { display: block; }
-
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .info-item { background: var(--bg); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
-    .info-item span { display: block; font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
-    .info-item strong { font-size: 16px; font-weight: 700; color: var(--text-main); }
-
-    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-weight: 600; }
-    .empty-state p { line-height: 1.6; max-width: 440px; margin: 0 auto; }
-
-    /* --- accessibility --- */
-    button:focus-visible, a:focus-visible {
-      outline: 2.5px solid var(--primary);
-      outline-offset: 3px;
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-      .stat-card:hover, .subject-tile:hover { transform: none; }
+    .profile-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .profile-item .label {
+      font-family: 'Share Tech', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .profile-item .value {
+      font-family: 'Share Tech', monospace;
+      font-size: 18px;
+      color: var(--accent);
     }
 
-    /* --- responisve --- */
     @media (max-width: 768px) {
       body { flex-direction: column; }
       .sidebar {
-        width: 100%; height: auto; position: fixed; bottom: 0; top: auto;
-        flex-direction: row; padding: 10px 12px; border-right: none; border-top: 1px solid var(--border);
-        justify-content: center; z-index: 100;
+        width: 100%; height: auto; position: static;
+        border-right: none; border-bottom: 1px solid var(--border);
+        padding: 12px;
       }
-      .brand, .sidebar-footer, .nav-label { display: none; }
+      .brand { padding: 8px 4px 12px; margin-bottom: 8px; }
       .nav-links {
-        flex-direction: row; justify-content: flex-start; gap: 6px;
-        overflow-x: auto; overflow-y: hidden;
-        margin: 0; padding: 0;
-        -webkit-overflow-scrolling: touch;
+        flex-direction: row; overflow-x: auto;
+        gap: 4px; padding-bottom: 8px;
       }
-      .nav-links::-webkit-scrollbar { width: 0; height: 0; }
-      .nav-item { flex-direction: column; gap: 4px; font-size: 11px; padding: 8px 14px; width: auto; }
-      .nav-item svg { width: 22px; height: 22px; }
-
-      .mobile-logout { display: flex; }
-      
-      .main-wrapper { padding-bottom: 80px; }
+      .nav-label { display: none; }
+      .nav-item { white-space: nowrap; width: auto; padding: 8px 12px; font-size: 13px; }
+      .sidebar-footer { padding-top: 8px; flex-direction: row; gap: 8px; }
+      .legal-links { display: none; }
       .topbar { padding: 0 20px; }
       .content-area { padding: 20px; }
-      
-      .welcome-header h1 { font-size: 28px; }
-      .stats-row { grid-template-columns: 1fr; }
-      .profile-header { flex-direction: column; text-align: center; }
-      .info-grid { grid-template-columns: 1fr; }
-      .section-card { padding: 20px; }
-      .continue-strip { flex-direction: column; align-items: flex-start; }
-      .coming-hero { padding: 34px 20px 30px; }
-      .coming-hero h1 { font-size: 25px; }
+      .profile-grid { grid-template-columns: 1fr; }
+      .timer-display { font-size: 64px; }
     }
   </style>
 </head>
-
 <body>
-  
-  <!-- sidebar hmmm -->
+
   <aside class="sidebar">
     <a class="brand" href="index.html">
       <img src="icon.png" alt="Knoodle">
@@ -542,542 +470,193 @@
     </a>
     
     <div class="nav-links">
-      <button type="button" class="nav-item active" data-target="home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <button class="nav-item active" data-target="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         Home
       </button>
-      <button type="button" class="nav-item" data-target="profile">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+
+      <div class="nav-label">Tools</div>
+      <button class="nav-item" data-target="timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Timer
+      </button>
+
+      <div class="nav-label">Games</div>
+      <button class="nav-item" data-target="minesweeper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 1 0-4 0H9a1 1 0 0 0-1 1v3a2 2 0 1 0 0 4v3a1 1 0 0 0 1 1h3a2 2 0 1 1 4 0h3a1 1 0 0 0 1-1v-3a2 2 0 1 0 0-4V8a1 1 0 0 0-1-1z"></path></svg>
+        Minesweeper
+      </button>
+      <button class="nav-item" data-target="poker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path><path d="M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3 3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"></path></svg>
+        Poker
+      </button>
+
+      <div class="nav-label">Account</div>
+      <button class="nav-item" data-target="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         Profile
-      </button>
-
-      <div class="nav-label">Subjects</div>
-
-      <button type="button" class="nav-item" data-target="languages">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-        Languages
-      </button>
-
-      <button type="button" class="nav-item" data-target="coding">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-        Coding &amp; Technology
-      </button>
-
-      <button type="button" class="nav-item" data-target="science">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9V3"></path><line x1="7.5" y1="14" x2="16.5" y2="14"></line></svg>
-        Science &amp; Nature
-      </button>
-
-      <button type="button" class="nav-item" data-target="math">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><circle cx="12" cy="6" r="1.6"></circle><circle cx="12" cy="18" r="1.6"></circle></svg>
-        Math &amp; Logic
-      </button>
-
-      <button type="button" class="nav-item" data-target="humanities">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-        Humanities &amp; World
-      </button>
-
-      <button type="button" class="nav-item" data-target="games">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 1 0-4 0H9a1 1 0 0 0-1 1v3a2 2 0 1 0 0 4v3a1 1 0 0 0 1 1h3a2 2 0 1 1 4 0h3a1 1 0 0 0 1-1v-3a2 2 0 1 0 0-4V8a1 1 0 0 0-1-1z"></path></svg>
-        Games &amp; Problem Solving
       </button>
     </div>
 
     <div class="sidebar-footer">
       <div class="legal-links">
-        <a href="terms.html">Terms of Service</a>
-        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
       </div>
-      
-      <button type="button" class="logout-btn" id="logoutBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <button class="logout-btn" id="logoutBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
         Log out
       </button>
     </div>
   </aside>
 
-  <!-- main -->
   <div class="main-wrapper">
-    
-    <!-- top -->
     <header class="topbar">
       <div class="topbar-actions">
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-          <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          <svg id="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-        </button>
-        <button class="theme-toggle mobile-logout" id="logoutMobile" aria-label="Log out">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
         </button>
         <div class="user-avatar" id="topbarAvatar">K</div>
       </div>
     </header>
 
-    <!-- Content -->
     <main class="content-area" id="mainContent" style="display:none;">
       
-      <!-- Error -->
-      <div class="error-banner" id="errorBanner">
-        <strong>Something went wrong</strong>
-        <span id="errorMessage">We couldn't load your profile. Please try refreshing the page.</span>
-      </div>
+      <div class="error-banner" id="errorBanner" style="display:none; padding:16px; background:#fcebe8; border:1px solid #f0b6ad; border-radius:4px; color:#a8453a; margin-bottom:20px;"></div>
 
-      <!-- ============ HOME ============ -->
+      <!-- HOME -->
       <section class="view active" id="view-home">
-        <div class="welcome-header">
-          <div class="date-chip" id="todayDate"></div>
-          <h1><span id="greeting">Hello</span>, <span id="homeDisplayName">learner</span>!</h1>
-          <p class="welcome-sub" id="welcomeSub">Here's what you actually know — and what still needs a bit of work.</p>
-        </div>
+        <h1 class="page-title" id="dynamicGreeting">Welcome back.</h1>
+        <p class="page-sub" id="dateLine">—</p>
 
-        <!-- Learning stats, not gamification -->
-        <div class="stats-row">
-          <div class="stat-card">
-            <div class="stat-icon solid">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            </div>
-            <div class="stat-info">
-              <h3>Know it</h3>
-              <p id="homeKnown">0</p>
-              <small>things you can recall without help</small>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-icon shaky">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"></path></svg>
-            </div>
-            <div class="stat-info">
-              <h3>Still shaky</h3>
-              <p id="homeShaky">0</p>
-              <small>things worth another look</small>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-icon due">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-            </div>
-            <div class="stat-info">
-              <h3>Due for review</h3>
-              <p id="homeDue">0</p>
-              <small>about to slip if you skip them</small>
-            </div>
-          </div>
-        </div>
-
-        <!-- philosophy note -->
-        <div class="learning-note">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-          <span>These aren't scores — they're a map of what you actually know. We don't measure minutes; we measure what sticks.</span>
-        </div>
-
-        <!-- Continue learning -->
-        <div class="section-card">
-          <div class="section-head">
-            <h2>Pick up where you left off</h2>
-            <span class="pill soft">Nothing in progress</span>
-          </div>
-          <p class="section-sub">No timer, no pressure. Whatever you were working on will be waiting right here.</p>
-
-          <div class="continue-strip">
-            <div class="subject-badge">—</div>
-            <div class="continue-body">
-              <strong>No lesson started yet</strong>
-              <span>Your next lesson will appear here once you begin.</span>
-              <div class="progress-track"><div class="progress-fill" id="continueProgress"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Shaky things -->
-        <div class="section-card">
-          <div class="section-head">
-            <h2>Needs attention</h2>
-            <span class="pill soft">0 flagged</span>
-          </div>
-          <p class="section-sub">Anything you got wrong, nearly forgot, or answered by guessing gets flagged here so you can actually fix it — not just move on.</p>
-
-          <div class="placeholder-box">
-            <strong>Nothing flagged as shaky yet</strong>
-            <p>As you practise, Knoodle will spot the things that haven't fully stuck and put them here. That's the stuff worth going back to.</p>
-          </div>
-        </div>
-
-        <!-- Explore -->
-        <div class="section-card">
-          <div class="section-head">
-            <h2>What you can learn</h2>
-            <span class="pill">Beta</span>
-          </div>
-          <p class="section-sub">Knoodle starts with languages, but the idea doesn't stop at vocabulary. You choose what to learn — we just help it stick. Tap a subject to see what's coming.</p>
-
-          <div class="subject-grid">
-            <button type="button" class="subject-tile" data-target="languages">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-              </div>
-              <strong>Languages</strong>
-              <span>Coming first</span>
-            </button>
-
-            <button type="button" class="subject-tile" data-target="coding">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-              </div>
-              <strong>Coding &amp; tech</strong>
-              <span>Coming soon</span>
-            </button>
-
-            <button type="button" class="subject-tile" data-target="science">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9V3"></path><line x1="7.5" y1="14" x2="16.5" y2="14"></line></svg>
-              </div>
-              <strong>Science &amp; nature</strong>
-              <span>Coming soon</span>
-            </button>
-
-            <button type="button" class="subject-tile" data-target="math">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><circle cx="12" cy="6" r="1.6"></circle><circle cx="12" cy="18" r="1.6"></circle></svg>
-              </div>
-              <strong>Math &amp; logic</strong>
-              <span>Coming soon</span>
-            </button>
-
-            <button type="button" class="subject-tile" data-target="humanities">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-              </div>
-              <strong>Humanities &amp; world</strong>
-              <span>Coming soon</span>
-            </button>
-
-            <button type="button" class="subject-tile" data-target="games">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 1 0-4 0H9a1 1 0 0 0-1 1v3a2 2 0 1 0 0 4v3a1 1 0 0 0 1 1h3a2 2 0 1 1 4 0h3a1 1 0 0 0 1-1v-3a2 2 0 1 0 0-4V8a1 1 0 0 0-1-1z"></path></svg>
-              </div>
-              <strong>Games &amp; problem solving</strong>
-              <span>Coming soon</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Philosophy quote -->
         <div class="quote-card">
-          <blockquote>“Education is not the learning of facts, but the training of the mind to think.”</blockquote>
-          <cite>Often attributed to Albert Einstein</cite>
-        </div>
-      </section>
-
-      <!-- ============ LANGUAGES ============ -->
-      <section class="view" id="view-languages">
-        <div id="flashApp"></div>
-      </section>
-
-      <!-- ============ CODING & TECHNOLOGY ============ -->
-      <section class="view" id="view-coding">
-        <div class="coming-hero">
-          <div class="coming-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-          </div>
-          <h1>Coding &amp; Technology</h1>
-          <p class="coming-sub">From your first line of code to understanding how the systems you use every day actually work.</p>
-          <span class="pill">Coming soon</span>
+          <div class="quote-text" id="quoteText">"Loading quote..."</div>
+          <div class="quote-author" id="quoteAuthor">—</div>
         </div>
 
-        <div class="section-card">
-          <div class="section-head">
-            <h2>What's planned</h2>
-            <span class="pill soft">Not started</span>
+        <div class="quick-grid">
+          <div class="quick-card" onclick="setView('timer')">
+            <h3>Focus Timer</h3>
+            <p>Pomodoro, short breaks, or a stopwatch to track your sessions.</p>
+            <span class="arrow">Open Timer →</span>
           </div>
-          <p class="section-sub">This subject is designed for people who want to understand code, not just copy it.</p>
+          <div class="quick-card" onclick="launchRandomGame()">
+            <h3>Surprise Me</h3>
+            <p>Can't decide? Let Knoodle pick a random game for your break.</p>
+            <span class="arrow">Launch Random Game →</span>
+          </div>
+        </div>
 
-          <div class="placeholder-box">
-            <strong>Coding lessons aren't available yet</strong>
-            <p>Nothing here is AI-generated or auto-written. Lessons get built properly, by hand, before they appear.</p>
-
-            <div class="plan-list">
+        <div class="card">
+          <div class="card-header">Quick Launch</div>
+          <div class="game-list">
+            <div class="game-row" onclick="setView('minesweeper')">
               <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Programming basics taught from first principles
+                <h4>Minesweeper</h4>
+                <p>Clear the grid without detonating a mine.</p>
               </div>
+              <span class="play-btn">Play</span>
+            </div>
+            <div class="game-row" onclick="setView('poker')">
               <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Reading and debugging code, not just writing it
+                <h4>After Hours Poker</h4>
+                <p>Texas Hold'em against adaptive AI.</p>
               </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                How computers, networks and the web fit together
-              </div>
+              <span class="play-btn">Play</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ============ SCIENCE & NATURE ============ -->
-      <section class="view" id="view-science">
-        <div class="coming-hero">
-          <div class="coming-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9V3"></path><line x1="7.5" y1="14" x2="16.5" y2="14"></line></svg>
-          </div>
-          <h1>Science &amp; Nature</h1>
-          <p class="coming-sub">Biology, chemistry, physics — and the world just outside your window.</p>
-          <span class="pill">Coming soon</span>
-        </div>
+      <!-- TIMER -->
+      <section class="view" id="view-timer">
+        <h1 class="page-title">Focus Timer</h1>
+        <p class="page-sub">Pick a mode. Get to work.</p>
 
-        <div class="section-card">
-          <div class="section-head">
-            <h2>What's planned</h2>
-            <span class="pill soft">Not started</span>
-          </div>
-          <p class="section-sub">Science is where memorising facts fails fastest. The goal here is explanations you can actually reason with.</p>
+        <div class="card">
+          <div class="timer-container">
+            <div class="timer-modes">
+              <button class="mode-btn active" data-mode="pomodoro">Pomodoro</button>
+              <button class="mode-btn" data-mode="short">Short Break</button>
+              <button class="mode-btn" data-mode="long">Long Break</button>
+              <button class="mode-btn" data-mode="custom">Custom</button>
+              <button class="mode-btn" data-mode="stopwatch">Stopwatch</button>
+            </div>
 
-          <div class="placeholder-box">
-            <strong>Science lessons aren't available yet</strong>
-            <p>When they arrive, you'll be asked to explain things in your own words — not just pick an option.</p>
+            <div class="timer-display" id="timerDisplay">25:00</div>
 
-            <div class="plan-list">
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Biology, chemistry and physics fundamentals
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Explanations that connect to things you already know
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Nature and the everyday world, explained properly
-              </div>
+            <div class="timer-custom-input" id="customInput" style="display:none;">
+              <input type="number" id="customMinutes" value="25" min="1" max="180">
+              <span>minutes</span>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn btn-primary" id="timerStartBtn">Start</button>
+              <button class="btn btn-secondary" id="timerResetBtn">Reset</button>
+            </div>
+
+            <div class="timer-stats">
+              <span>Sessions: <span id="sessionCount">0</span></span>
+              <span>Total focus: <span id="totalFocus">0m</span></span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ============ MATH & LOGIC ============ -->
-      <section class="view" id="view-math">
-        <div class="coming-hero">
-          <div class="coming-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><circle cx="12" cy="6" r="1.6"></circle><circle cx="12" cy="18" r="1.6"></circle></svg>
-          </div>
-          <h1>Math &amp; Logic</h1>
-          <p class="coming-sub">Numbers, patterns, proofs — and reasoning that holds up when you check it twice.</p>
-          <span class="pill">Coming soon</span>
-        </div>
-
-        <div class="section-card">
-          <div class="section-head">
-            <h2>What's planned</h2>
-            <span class="pill soft">Not started</span>
-          </div>
-          <p class="section-sub">Maths is the clearest test of whether you actually understand something. Here, "I got the right answer" won't be enough — you'll need to know why.</p>
-
-          <div class="placeholder-box">
-            <strong>Maths lessons aren't available yet</strong>
-            <p>Planned approach: short problems, worked reasoning, and review that comes back to the ones that tripped you up.</p>
-
-            <div class="plan-list">
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Number sense and mental arithmetic
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Patterns, proofs and structured reasoning
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Problems that make you think instead of guess
-              </div>
-            </div>
-          </div>
+      <!-- MINESWEEPER -->
+      <section class="view" id="view-minesweeper">
+        <h1 class="page-title">Minesweeper</h1>
+        <p class="page-sub">Deductive logic puzzle</p>
+        <div class="card">
+          <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 16px; line-height: 1.6;">
+            Uncover the grid without hitting a mine. Right-click to flag suspected mines. You have three lives — use them wisely.
+          </p>
+          <a href="minesweeper.html" class="btn btn-primary">Launch Game</a>
         </div>
       </section>
 
-      <!-- ============ HUMANITIES & WORLD ============ -->
-      <section class="view" id="view-humanities">
-        <div class="coming-hero">
-          <div class="coming-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-          </div>
-          <h1>Humanities &amp; World</h1>
-          <p class="coming-sub">History, geography, literature and philosophy — the ideas that shaped the world you're living in.</p>
-          <span class="pill">Coming soon</span>
-        </div>
-
-        <div class="section-card">
-          <div class="section-head">
-            <h2>What's planned</h2>
-            <span class="pill soft">Not started</span>
-          </div>
-          <p class="section-sub">Knowing dates and names is easy to forget. Knowing why things happened, and what it changed, is what lasts.</p>
-
-          <div class="placeholder-box">
-            <strong>Humanities lessons aren't available yet</strong>
-            <p>These subjects will lean on explanation and argument, so the review system will ask you to reconstruct ideas, not recite them.</p>
-
-            <div class="plan-list">
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                History and geography with actual context
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Literature and philosophy, without the jargon
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                How to build an argument and spot a weak one
-              </div>
-            </div>
-          </div>
+      <!-- POKER -->
+      <section class="view" id="view-poker">
+        <h1 class="page-title">After Hours Poker</h1>
+        <p class="page-sub">Texas Hold'em against AI</p>
+        <div class="card">
+          <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 16px; line-height: 1.6;">
+            Play Texas Hold'em against two AI opponents. Use the practice drills to learn the rules or sharpen specific skills with live coaching.
+          </p>
+          <a href="poker.html" class="btn btn-primary">Launch Game</a>
         </div>
       </section>
 
-      <!-- ============ GAMES & PROBLEM SOLVING ============ -->
-      <section class="view" id="view-games">
-        <div class="coming-hero">
-          <div class="coming-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 1 0-4 0H9a1 1 0 0 0-1 1v3a2 2 0 1 0 0 4v3a1 1 0 0 0 1 1h3a2 2 0 1 1 4 0h3a1 1 0 0 0 1-1v-3a2 2 0 1 0 0-4V8a1 1 0 0 0-1-1z"></path></svg>
-          </div>
-          <h1>Games &amp; Problem Solving</h1>
-          <p class="coming-sub">Puzzles, strategy and challenges that make you think — not ones that just keep you tapping.</p>
-          <span class="pill">Play Now</span>
-        </div>
-
-        <div class="section-card">
-          <div class="section-head">
-            <h2>Available Games</h2>
-            <span class="pill soft">New</span>
-          </div>
-          <p class="section-sub">Games that make you think — not ones that just keep you tapping.</p>
-
-          <div class="subject-grid">
-            <!-- THIS IS THE LINK TO YOUR SEPARATE POKER.HTML FILE -->
-            <a href="poker.html" class="subject-tile">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path><path d="M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3 3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"></path><path d="M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>
-              </div>
-              <strong>After Hours Poker</strong>
-              <span>Texas Hold'em vs AI</span>
-            </a>
-            
-            <div class="subject-tile" style="opacity: 0.6; cursor: not-allowed;">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
-              </div>
-              <strong>Chess Puzzles</strong>
-              <span>Coming soon</span>
-            </div>
-
-            <div class="subject-tile" style="opacity: 0.6; cursor: not-allowed;">
-              <div class="s-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-              </div>
-              <strong>Logic Grids</strong>
-              <span>Coming soon</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-card">
-          <div class="section-head">
-            <h2>What's planned</h2>
-            <span class="pill soft">Not started</span>
-          </div>
-          <p class="section-sub">This one sits closest to the line Knoodle doesn't want to cross. Games will only go in if they teach you something.</p>
-
-          <div class="placeholder-box">
-            <strong>More games are on the way</strong>
-            <p>We're not adding anything just to make the app moreish. If it doesn't make you better at thinking, it doesn't ship.</p>
-
-            <div class="plan-list">
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Logic puzzles with more than one route to the answer
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Strategy and decision-making under constraints
-              </div>
-              <div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Problems where the obvious answer is the wrong one
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ PROFILE ============ -->
+      <!-- PROFILE -->
       <section class="view" id="view-profile">
+        <h1 class="page-title">Profile</h1>
+        <p class="page-sub">Account details</p>
+
         <div class="profile-header">
           <div class="profile-avatar-large" id="profileAvatar">K</div>
-          <div class="profile-info">
+          <div>
             <h1 id="profileDisplayName">Learner</h1>
             <p>@<span id="profileUsername">username</span></p>
           </div>
         </div>
 
-        <div class="profile-tabs">
-          <button type="button" class="profile-tab active" data-tab="overview">Overview</button>
-          <button type="button" class="profile-tab" data-tab="statistics">Learning</button>
-          <button type="button" class="profile-tab" data-tab="achievements">Milestones</button>
-          <button type="button" class="profile-tab" data-tab="activity">Activity</button>
-        </div>
-
-        <div class="profile-content">
-          <!-- Overview -->
-          <div class="tab-pane active" id="tab-overview">
-            <div class="info-grid">
-              <div class="info-item">
-                <span>Display Name</span>
-                <strong id="infoDisplayName">Loading...</strong>
-              </div>
-              <div class="info-item">
-                <span>Username</span>
-                <strong id="infoUsername">Loading...</strong>
-              </div>
-              <div class="info-item">
-                <span>Email Address</span>
-                <strong id="infoEmail">Loading...</strong>
-              </div>
-              <div class="info-item">
-                <span>Things you know</span>
-                <strong id="infoKnown">0</strong>
-              </div>
-              <div class="info-item">
-                <span>Needs another look</span>
-                <strong id="infoShaky">0</strong>
-              </div>
-              <div class="info-item">
-                <span>Member Since</span>
-                <strong id="infoJoined">Loading...</strong>
-              </div>
-            </div>
+        <div class="profile-grid">
+          <div class="profile-item">
+            <div class="label">Email</div>
+            <div class="value" id="infoEmail" style="font-size:14px;">—</div>
           </div>
-
-          <!-- Learning Tab -->
-          <div class="tab-pane" id="tab-statistics">
-            <div class="empty-state">
-              <p>Once you start learning, this is where you'll see what's solid, what's shaky, and what's about to slip — not how many minutes you spent in the app.</p>
-            </div>
+          <div class="profile-item">
+            <div class="label">Member Since</div>
+            <div class="value" id="infoJoined" style="font-size:14px;">—</div>
           </div>
-
-          <!-- Milestones Tab -->
-          <div class="tab-pane" id="tab-achievements">
-            <div class="empty-state">
-              <p>Milestones here mark things you've actually learned, not how many days in a row you opened Knoodle.</p>
-            </div>
+          <div class="profile-item">
+            <div class="label">Minesweeper Wins</div>
+            <div class="value" id="infoMsWins">0</div>
           </div>
-
-          <!-- Activity Tab -->
-          <div class="tab-pane" id="tab-activity">
-            <div class="empty-state">
-              <p>Your recent practice sessions will appear here, along with what changed afterwards.</p>
-            </div>
+          <div class="profile-item">
+            <div class="label">Poker Hands Played</div>
+            <div class="value" id="infoPokerHands">0</div>
           </div>
         </div>
       </section>
@@ -1086,136 +665,229 @@
   </div>
 
   <script>
-    // --- theme ---
-    var themeToggle = document.getElementById('themeToggle');
-    var iconMoon = document.getElementById('icon-moon');
-    var iconSun = document.getElementById('icon-sun');
-    var root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const iconMoon = document.getElementById('iconMoon');
+    const iconSun = document.getElementById('iconSun');
+    const root = document.documentElement;
 
     function updateIcon(theme) {
       if (theme === 'dark') { iconMoon.style.display = 'none'; iconSun.style.display = 'block'; }
       else { iconMoon.style.display = 'block'; iconSun.style.display = 'none'; }
     }
-
-    var savedTheme = 'light';
+    let savedTheme = 'light';
     try {
       if (localStorage.getItem('knoodle-theme')) savedTheme = localStorage.getItem('knoodle-theme');
       else if (window.matchMedia('(prefers-color-scheme: dark)').matches) savedTheme = 'dark';
     } catch (e) {}
-    
     root.setAttribute('data-theme', savedTheme);
     updateIcon(savedTheme);
 
-    themeToggle.addEventListener('click', function() {
-      var newTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    themeToggle.addEventListener('click', () => {
+      const newTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', newTheme);
       updateIcon(newTheme);
       try { localStorage.setItem('knoodle-theme', newTheme); } catch (e) {}
     });
 
-    // --- time-aware greeting ---
-    // Buckets: morning 5–11, afternoon 12–16, evening 17–21, late 22–4
-    function getTimeContext() {
+    // --- DYNAMIC GREETING ---
+    const greetings = {
+      morning: ["Good morning. Ready to focus?", "Morning. Let's get some work done.", "Early start. I respect it."],
+      afternoon: ["Good afternoon. Back for more?", "Afternoon slump? Take a quick break.", "Good afternoon. What are we building today?"],
+      evening: ["Good evening. Time to unwind?", "Evening. Let's keep it productive.", "Good evening. One last push?"],
+      late: ["Burning the midnight oil?", "Late night. Don't forget to rest.", "Still up? The grid is waiting."]
+    };
+
+    function setGreeting() {
       const hour = new Date().getHours();
-      if (hour >= 5 && hour < 12) {
-        return {
-          greeting: "Good morning",
-          subtitle: "A fresh start — pick one small thing worth learning properly today."
-        };
-      }
-      if (hour >= 12 && hour < 17) {
-        return {
-          greeting: "Good afternoon",
-          subtitle: "Take your time. One thing that sticks beats twenty that don't."
-        };
-      }
-      if (hour >= 17 && hour < 22) {
-        return {
-          greeting: "Good evening",
-          subtitle: "No rush here. A few focused minutes go a long way."
-        };
-      }
-      return {
-        greeting: "Still up",
-        subtitle: "A little now, and your brain will quietly file it away while you sleep."
-      };
+      let timeOfDay = "late";
+      if (hour >= 5 && hour < 12) timeOfDay = "morning";
+      else if (hour >= 12 && hour < 18) timeOfDay = "afternoon";
+      else if (hour >= 18 && hour < 23) timeOfDay = "evening";
+
+      const options = greetings[timeOfDay];
+      const randomMsg = options[Math.floor(Math.random() * options.length)];
+      document.getElementById('dynamicGreeting').textContent = randomMsg;
+      
+      document.getElementById('dateLine').textContent = new Date().toLocaleDateString('en-US', { 
+        weekday: 'long', month: 'long', day: 'numeric' 
+      });
     }
 
-    function refreshTimeContext() {
-      const ctx = getTimeContext();
-      document.getElementById('greeting').textContent = ctx.greeting;
-      document.getElementById('welcomeSub').textContent = ctx.subtitle;
-      document.getElementById('todayDate').textContent =
-        new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    // --- QUOTE OF THE DAY ---
+    const quotes = [
+      { text: "You have power over your mind - not outside events. Realize this, and you will find strength.", author: "Marcus Aurelius" },
+      { text: "We suffer more often in imagination than in reality.", author: "Seneca" },
+      { text: "The happiness of your life depends upon the quality of your thoughts.", author: "Marcus Aurelius" },
+      { text: "It is not death that a man should fear, but he should fear never beginning to live.", author: "Marcus Aurelius" },
+      { text: "Waste no more time arguing about what a good man should be. Be one.", author: "Marcus Aurelius" },
+      { text: "Luck is what happens when preparation meets opportunity.", author: "Seneca" },
+      { text: "The best revenge is to be unlike him who performed the injury.", author: "Marcus Aurelius" },
+      { text: "First say to yourself what you would be; and then do what you have to do.", author: "Epictetus" },
+      { text: "No man is free who is not master of himself.", author: "Epictetus" },
+      { text: "He who fears death will never do anything worth of a man who is alive.", author: "Seneca" }
+    ];
+
+    function setQuote() {
+      const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+      const q = quotes[dayOfYear % quotes.length];
+      document.getElementById('quoteText').textContent = `"${q.text}"`;
+      document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
     }
 
-    // keep the greeting accurate if the tab is left open past noon/midnight
-    refreshTimeContext();
-    setInterval(refreshTimeContext, 60000);
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) refreshTimeContext();
-    });
-
-    // --- navigation ---
+    // --- NAV ---
     const navItems = document.querySelectorAll('.nav-item');
     const views = document.querySelectorAll('.view');
 
     function setView(target) {
-      if (target === 'languages') openLanguages();
-      navItems.forEach(nav => {
-        nav.classList.toggle('active', nav.getAttribute('data-target') === target);
-      });
-      views.forEach(view => {
-        view.classList.toggle('active', view.id === 'view-' + target);
-      });
-
-      // on mobile the nav scrolls sideways — keep the active tab visible
+      navItems.forEach(nav => nav.classList.toggle('active', nav.dataset.target === target));
+      views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
       if (window.innerWidth <= 768) {
-        const activeNav = document.querySelector('.nav-item[data-target="' + target + '"]');
-        if (activeNav && activeNav.scrollIntoView) {
-          activeNav.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-        }
+        const activeNav = document.querySelector(`.nav-item[data-target="${target}"]`);
+        if (activeNav) activeNav.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
       }
     }
+    window.setView = setView;
+    navItems.forEach(item => item.addEventListener('click', () => setView(item.dataset.target)));
 
-    navItems.forEach(item => {
-      item.addEventListener('click', () => {
-        setView(item.getAttribute('data-target'));
-      });
-    });
+    // --- RANDOM GAME LAUNCHER ---
+    window.launchRandomGame = function() {
+      const games = ['minesweeper.html', 'poker.html'];
+      const chosen = games[Math.floor(Math.random() * games.length)];
+      window.location.href = chosen;
+    };
 
-    // home-page subject tiles jump to their tab
-    document.querySelectorAll('.subject-tile[data-target]').forEach(tile => {
-      tile.addEventListener('click', () => {
-        setView(tile.getAttribute('data-target'));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
+    // --- TIMER ---
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStartBtn = document.getElementById('timerStartBtn');
+    const timerResetBtn = document.getElementById('timerResetBtn');
+    const customInput = document.getElementById('customInput');
+    const customMinutes = document.getElementById('customMinutes');
+    const sessionCountEl = document.getElementById('sessionCount');
+    const totalFocusEl = document.getElementById('totalFocus');
 
-    // --- profile tab logic ---
-    const tabs = document.querySelectorAll('.profile-tab');
-    const panes = document.querySelectorAll('.tab-pane');
+    const MODES = {
+      pomodoro: { label: 'Pomodoro', seconds: 25 * 60, countUp: false },
+      short:    { label: 'Short Break', seconds: 5 * 60, countUp: false },
+      long:     { label: 'Long Break', seconds: 15 * 60, countUp: false },
+      custom:   { label: 'Custom', seconds: 25 * 60, countUp: false },
+      stopwatch:{ label: 'Stopwatch', seconds: 0, countUp: true }
+    };
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
+    let timer = {
+      mode: 'pomodoro',
+      timeLeft: 25 * 60,
+      interval: null,
+      isRunning: false,
+      sessionCount: 0,
+      totalFocusSeconds: 0
+    };
 
-        const target = tab.getAttribute('data-tab');
-        panes.forEach(pane => {
-          pane.classList.remove('active');
-          if (pane.id === `tab-${target}`) pane.classList.add('active');
-        });
-      });
-    });
+    try {
+      const saved = JSON.parse(localStorage.getItem('knoodle_timer_stats') || '{}');
+      timer.sessionCount = saved.sessions || 0;
+      timer.totalFocusSeconds = saved.totalFocus || 0;
+    } catch (e) {}
+    updateTimerStats();
 
-    // --- Error handler ---
-    function showError(message) {
-      document.getElementById('mainContent').style.display = 'block';
-      document.getElementById('errorBanner').style.display = 'block';
-      document.getElementById('errorMessage').textContent = message;
-      views.forEach(view => view.classList.remove('active'));
+    function updateTimerStats() {
+      sessionCountEl.textContent = timer.sessionCount;
+      const m = Math.floor(timer.totalFocusSeconds / 60);
+      totalFocusEl.textContent = m + 'm';
     }
+
+    function saveTimerStats() {
+      try { localStorage.setItem('knoodle_timer_stats', JSON.stringify({
+        sessions: timer.sessionCount,
+        totalFocus: timer.totalFocusSeconds
+      })); } catch (e) {}
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderTimer() {
+      timerDisplay.textContent = formatTime(timer.timeLeft);
+    }
+
+    function setTimerMode(mode) {
+      if (timer.isRunning) return;
+      timer.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+
+      if (mode === 'custom') {
+        customInput.style.display = 'flex';
+        timer.timeLeft = Math.max(1, parseInt(customMinutes.value) || 25) * 60;
+      } else {
+        customInput.style.display = 'none';
+        timer.timeLeft = MODES[mode].seconds;
+      }
+      renderTimer();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTimerMode(btn.dataset.mode));
+    });
+
+    customMinutes.addEventListener('input', () => {
+      if (timer.mode === 'custom' && !timer.isRunning) {
+        timer.timeLeft = Math.max(1, parseInt(customMinutes.value) || 25) * 60;
+        renderTimer();
+      }
+    });
+
+    function startTimer() {
+      if (timer.isRunning) return;
+      timer.isRunning = true;
+      timerStartBtn.textContent = 'Pause';
+      timer.interval = setInterval(() => {
+        if (MODES[timer.mode].countUp) {
+          timer.timeLeft++;
+          if (timer.mode === 'stopwatch') timer.totalFocusSeconds++;
+        } else {
+          if (timer.timeLeft > 0) {
+            timer.timeLeft--;
+            timer.totalFocusSeconds++;
+          } else {
+            pauseTimer();
+            timer.sessionCount++;
+            saveTimerStats();
+            updateTimerStats();
+            alert('Session complete!');
+            timer.timeLeft = MODES[timer.mode].seconds;
+          }
+        }
+        renderTimer();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timer.isRunning = false;
+      clearInterval(timer.interval);
+      timer.interval = null;
+      timerStartBtn.textContent = 'Start';
+      saveTimerStats();
+      updateTimerStats();
+    }
+
+    timerStartBtn.addEventListener('click', () => {
+      if (timer.isRunning) pauseTimer();
+      else startTimer();
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      pauseTimer();
+      timer.timeLeft = MODES[timer.mode].seconds;
+      if (timer.mode === 'custom') timer.timeLeft = Math.max(1, parseInt(customMinutes.value) || 25) * 60;
+      renderTimer();
+    });
+
+    // --- INIT ---
+    setGreeting();
+    setQuote();
+    renderTimer();
 
     // --- SUPABASE ---
     async function loadDashboard() {
@@ -1223,12 +895,10 @@
       try {
         sessionData = await supabaseClient.auth.getSession();
       } catch (e) {
-        showError("We couldn't connect to the server. Please check your internet connection and refresh.");
+        showError("Couldn't reach the server.");
         return;
       }
-
       const { data, error } = sessionData;
-
       if (error || !data.session) {
         window.location.replace("login.html");
         return;
@@ -1238,7 +908,6 @@
       window.KNOODLE_USER_ID = user.id;
 
       let profile = null;
-      let profileError = null;
       try {
         const result = await supabaseClient
           .from("profiles")
@@ -1246,106 +915,54 @@
           .eq("id", user.id)
           .maybeSingle();
         profile = result.data;
-        profileError = result.error;
-      } catch (e) {
-        profileError = e;
-      }
+      } catch (e) {}
 
-      if (profileError) {
-        console.error(profileError);
-        showError("We couldn't load your profile. This may be a temporary issue. Please refresh the page.");
-        return;
-      }
-
-      // Extract data
       const displayName = profile?.display_name || "learner";
       const username = profile?.username || "user";
       const email = user.email || "Not available";
       const joined = new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-      // Placeholders — real learning data arrives with v1.0
-      const stats = readStats(user.id);
-      const known = stats.known;
-      const shaky = stats.shaky;
-      const due = stats.due;
+      const stats = readGameStats();
 
-      // update Top Bar
       document.getElementById('topbarAvatar').textContent = displayName.charAt(0).toUpperCase();
-
-      // Home View — greeting handled by refreshTimeContext()
-      document.getElementById('homeDisplayName').textContent = displayName;
-      document.getElementById('homeKnown').textContent = known;
-      document.getElementById('homeShaky').textContent = shaky;
-      document.getElementById('homeDue').textContent = due;
-
-      // Profile View
       document.getElementById('profileAvatar').textContent = displayName.charAt(0).toUpperCase();
       document.getElementById('profileDisplayName').textContent = displayName;
       document.getElementById('profileUsername').textContent = username;
-
-      document.getElementById('infoDisplayName').textContent = displayName;
-      document.getElementById('infoUsername').textContent = "@" + username;
       document.getElementById('infoEmail').textContent = email;
-      document.getElementById('infoKnown').textContent = known;
-      document.getElementById('infoShaky').textContent = shaky;
       document.getElementById('infoJoined').textContent = joined;
+      document.getElementById('infoMsWins').textContent = stats.msWins;
+      document.getElementById('infoPokerHands').textContent = stats.pokerHands;
 
-      // Show main content
       document.getElementById('mainContent').style.display = 'block';
     }
 
-    // --- bye ---
+    function showError(msg) {
+      document.getElementById('mainContent').style.display = 'block';
+      const banner = document.getElementById('errorBanner');
+      banner.textContent = msg;
+      banner.style.display = 'block';
+    }
+
     async function signOut() {
       const { error } = await supabaseClient.auth.signOut();
-      if (error) {
-        alert("Couldn't log out. Please try again.");
-        return;
-      }
+      if (error) { alert("Couldn't log out."); return; }
       window.location.replace("login.html");
     }
-
     document.getElementById('logoutBtn').addEventListener('click', signOut);
-    document.getElementById('logoutMobile').addEventListener('click', signOut);
 
-    // --- learning stats (read from the flashcard progress, no vocab needed) ---
-    function readStats(uid) {
-      var k = 0, s = 0, d = 0, now = Date.now();
+    function readGameStats() {
+      let msWins = 0;
+      let pokerHands = 0;
       try {
-        var data = JSON.parse(localStorage.getItem('knoodle-progress-v1-' + uid)) || {};
-        Object.keys(data).forEach(function (id) {
-          var r = data[id];
-          if (r.b >= 4) k++; else if (r.b >= 1) s++;
-          if (r.b >= 1 && r.d <= now) d++;
-        });
+        const msData = localStorage.getItem('knoodle_ms_stats');
+        if (msData) msWins = JSON.parse(msData).won || 0;
+
+        const pokerData = localStorage.getItem('knoodle_poker_stats');
+        if (pokerData) pokerHands = JSON.parse(pokerData).played || 0;
       } catch (e) {}
-      return { known: k, shaky: s, due: d };
-    }
-    window.addEventListener('knoodle:progress', function () {
-      var st = readStats(window.KNOODLE_USER_ID);
-      [['homeKnown', st.known], ['homeShaky', st.shaky], ['homeDue', st.due], ['infoKnown', st.known], ['infoShaky', st.shaky]].forEach(function (p) {
-        var el = document.getElementById(p[0]); if (el) el.textContent = p[1];
-      });
-    });
-
-    // --- Languages / flashcards: flashcards.js and vocab.js download only when this tab opens ---
-    var flashLoading = null;
-    function openLanguages() {
-      var uid = window.KNOODLE_USER_ID, box = document.getElementById('flashApp');
-      if (!uid || !box) return;
-      if (window.Knoodle && window.Knoodle.Flash) { window.Knoodle.Flash.mount(box, uid); return; }
-      if (!flashLoading) {
-        box.textContent = 'Loading…';
-        flashLoading = new Promise(function (res, rej) {
-          var sc = document.createElement('script');
-          sc.src = 'flashcards.js'; sc.onload = res; sc.onerror = rej;
-          document.head.appendChild(sc);
-        });
-      }
-      flashLoading.then(function () { window.Knoodle.Flash.mount(box, uid); })
-        .catch(function () { flashLoading = null; box.textContent = "Couldn't load flashcards. Please refresh."; });
+      return { msWins, pokerHands };
     }
 
-    // Init
     loadDashboard();
   </script>
 </body>
