@@ -1,455 +1,150 @@
+<!-- dashboard.html -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Workspace — Knoodle</title>
-
   <link rel="icon" type="image/png" href="icon.png">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Share+Tech&display=swap" rel="stylesheet">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-
   <style>
     :root[data-theme="light"] {
-      --bg: #F7F8F0;
-      --surface: #ffffff;
-      --text-main: #355872;
-      --text-muted: #5a7d9a;
-      --border: #7AAACE;
-      --accent: #355872;
-      --accent-hover: #24425c;
-      --highlight: #9CD5FF;
-      --danger: #c94f4f;
-      --sidebar-width: 240px;
+      --bg: #F7F8F0; --surface: #ffffff; --text-main: #355872; --text-muted: #5a7d9a;
+      --border: #7AAACE; --accent: #355872; --accent-hover: #24425c; --highlight: #9CD5FF;
+      --danger: #c94f4f; --sidebar-width: 240px;
     }
-
     :root[data-theme="dark"] {
-      --bg: #1a222a;
-      --surface: #243140;
-      --text-main: #F7F8F0;
-      --text-muted: #9CD5FF;
-      --border: #355872;
-      --accent: #9CD5FF;
-      --accent-hover: #7AAACE;
-      --highlight: #355872;
+      --bg: #1a222a; --surface: #243140; --text-main: #F7F8F0; --text-muted: #9CD5FF;
+      --border: #355872; --accent: #9CD5FF; --accent-hover: #7AAACE; --highlight: #355872;
       --danger: #ff6b6b;
     }
-
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
     body {
-      font-family: 'Outfit', sans-serif;
-      background-color: var(--bg);
-      background-image: 
-        radial-gradient(circle at 10% 10%, var(--highlight) 0%, transparent 40%),
-        radial-gradient(circle at 90% 90%, var(--border) 0%, transparent 40%);
-      background-attachment: fixed;
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
+      font-family: 'Outfit', sans-serif; background-color: var(--bg);
+      background-image: radial-gradient(circle at 10% 10%, var(--highlight) 0%, transparent 40%), radial-gradient(circle at 90% 90%, var(--border) 0%, transparent 40%);
+      background-attachment: fixed; color: var(--text-main); min-height: 100vh; display: flex;
       -webkit-font-smoothing: antialiased;
     }
-
     h1, h2, h3 { font-family: 'Outfit', sans-serif; font-weight: 700; letter-spacing: -0.5px; }
     button { cursor: pointer; font: inherit; }
     a { text-decoration: none; color: inherit; }
-
-    .sidebar {
-      width: var(--sidebar-width);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 20px 12px;
-      z-index: 100;
-    }
-
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 20px;
-      padding: 8px 12px 20px;
-      border-bottom: 1px solid var(--bg);
-      margin-bottom: 16px;
-    }
+    .sidebar { width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border);
+      height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column;
+      padding: 20px 12px; z-index: 100; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px;
+      padding: 8px 12px 20px; border-bottom: 1px solid var(--bg); margin-bottom: 16px; }
     .brand img { width: 22px; height: 22px; }
-
-    .nav-links {
-      display: flex; flex-direction: column; gap: 2px;
-      flex: 1; overflow-y: auto;
-      scrollbar-width: thin;
-    }
+    .nav-links { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: thin; }
     .nav-links::-webkit-scrollbar { width: 4px; }
     .nav-links::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-    .nav-label {
-      font-family: 'Share Tech', monospace;
-      font-size: 11px; text-transform: uppercase;
-      color: var(--border); padding: 14px 12px 6px;
-      letter-spacing: 0.5px;
-    }
-    
-    .nav-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 9px 12px; border-radius: 4px;
-      color: var(--text-muted); font-weight: 500; font-size: 14px;
-      cursor: pointer; border: none; background: transparent;
-      width: 100%; text-align: left;
-      transition: all 0.15s;
-    }
+    .nav-label { font-family: 'Share Tech', monospace; font-size: 11px; text-transform: uppercase;
+      color: var(--border); padding: 14px 12px 6px; letter-spacing: 0.5px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 4px;
+      color: var(--text-muted); font-weight: 500; font-size: 14px; cursor: pointer; border: none;
+      background: transparent; width: 100%; text-align: left; transition: all 0.15s; text-decoration: none; }
     .nav-item:hover { background: var(--bg); color: var(--text-main); }
     .nav-item.active { background: var(--highlight); color: var(--accent); font-weight: 600; }
     .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
-
-    .sidebar-footer {
-      margin-top: auto; padding-top: 16px;
-      border-top: 1px solid var(--bg);
-      display: flex; flex-direction: column; gap: 8px;
-    }
-
+    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--bg);
+      display: flex; flex-direction: column; gap: 8px; }
     .legal-links { display: flex; gap: 12px; padding: 0 12px; }
-    .legal-links a {
-      color: var(--text-muted); font-size: 11px; font-family: 'Share Tech', monospace;
-    }
+    .legal-links a { color: var(--text-muted); font-size: 11px; font-family: 'Share Tech', monospace; }
     .legal-links a:hover { color: var(--accent); text-decoration: underline; }
-
-    .logout-btn {
-      display: flex; align-items: center; gap: 8px;
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      background: transparent; color: var(--text-muted); font-weight: 500; font-size: 13px;
-      cursor: pointer; border-radius: 4px; transition: all 0.15s;
-      font-family: 'Share Tech', monospace; text-transform: uppercase;
-    }
+    .logout-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px;
+      border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+      font-weight: 500; font-size: 13px; cursor: pointer; border-radius: 4px; transition: all 0.15s;
+      font-family: 'Share Tech', monospace; text-transform: uppercase; }
     .logout-btn:hover { background: var(--bg); color: var(--text-main); }
-
     .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-    .topbar {
-      height: 64px; padding: 0 32px;
-      display: flex; align-items: center; justify-content: flex-end;
-      border-bottom: 1px solid var(--border);
-      background: rgba(247, 248, 240, 0.85);
-      backdrop-filter: blur(8px);
-      position: sticky; top: 0; z-index: 50;
-    }
+    .topbar { height: 64px; padding: 0 32px; display: flex; align-items: center; justify-content: flex-end;
+      border-bottom: 1px solid var(--border); background: rgba(247, 248, 240, 0.85);
+      backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 50; }
     :root[data-theme="dark"] .topbar { background: rgba(26, 34, 42, 0.85); }
-
     .topbar-actions { display: flex; align-items: center; gap: 10px; }
-
-    .icon-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
-      width: 36px; height: 36px; border-radius: 4px;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
+      width: 36px; height: 36px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-    .user-avatar {
-      width: 36px; height: 36px; border-radius: 4px;
-      background: var(--accent); color: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 15px;
-    }
-
-    .content-area {
-      padding: 32px;
-      max-width: 1000px;
-      margin: 0 auto;
-      width: 100%;
-    }
-
+    .user-avatar { width: 36px; height: 36px; border-radius: 4px; background: var(--accent); color: var(--bg);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+    .content-area { padding: 32px; max-width: 1000px; margin: 0 auto; width: 100%; }
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    .page-title {
-      font-size: 32px;
-      margin-bottom: 6px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      letter-spacing: -1px;
-    }
-    .page-sub {
-      font-family: 'Share Tech', monospace;
-      font-size: 14px; color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 24px;
-      padding-top: 12px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-
-    .card-header {
-      font-family: 'Share Tech', monospace;
-      font-size: 13px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--bg);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 4px;
-      padding: 12px 28px;
-      font-weight: 600;
-      font-family: 'Share Tech', monospace;
-      text-transform: uppercase;
-      font-size: 14px;
-      transition: .15s;
-      display: inline-block;
-      text-align: center;
-    }
+    .page-title { font-size: 32px; margin-bottom: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--border); letter-spacing: -1px; }
+    .page-sub { font-family: 'Share Tech', monospace; font-size: 14px; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 24px; padding-top: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 24px; margin-bottom: 20px; }
+    .card-header { font-family: 'Share Tech', monospace; font-size: 13px; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--bg);
+      display: flex; justify-content: space-between; align-items: center; }
+    .btn { border: 0; border-radius: 4px; padding: 12px 28px; font-weight: 600;
+      font-family: 'Share Tech', monospace; text-transform: uppercase; font-size: 14px;
+      transition: .15s; display: inline-block; text-align: center; }
     .btn-primary { background: var(--accent); color: var(--bg); }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-secondary { background: var(--bg); color: var(--accent); border: 1px solid var(--border); }
     .btn-secondary:hover { background: var(--highlight); }
-
-    /* --- NEW: QUOTE CARD --- */
-    .quote-card {
-      background: var(--surface);
-      border-left: 4px solid var(--accent);
-      padding: 24px;
-      border-radius: 4px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .quote-text {
-      font-size: 18px;
-      line-height: 1.5;
-      font-style: italic;
-      color: var(--text-main);
-    }
-    .quote-author {
-      font-family: 'Share Tech', monospace;
-      font-size: 13px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    /* --- NEW: QUICK GRID --- */
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .quick-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-      transition: .15s;
-      position: relative;
-      overflow: hidden;
-    }
+    .quote-card { background: var(--surface); border-left: 4px solid var(--accent); padding: 24px;
+      border-radius: 4px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 8px; }
+    .quote-text { font-size: 18px; line-height: 1.5; font-style: italic; color: var(--text-main); }
+    .quote-author { font-family: 'Share Tech', monospace; font-size: 13px; color: var(--text-muted); text-transform: uppercase; }
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .quick-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 24px; display: flex; flex-direction: column; gap: 8px; text-align: left;
+      transition: .15s; position: relative; overflow: hidden; }
     .quick-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
     .quick-card h3 { font-size: 20px; }
     .quick-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; flex: 1; }
     .quick-card .arrow { font-family: 'Share Tech', monospace; color: var(--accent); font-size: 16px; margin-top: 8px; font-weight: bold; }
-
-    /* --- TIMER --- */
-    .timer-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 32px 24px;
-    }
-
-    .timer-modes {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 32px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .mode-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 4px;
-      font-family: 'Share Tech', monospace;
-      font-size: 13px;
-      text-transform: uppercase;
-      transition: .15s;
-    }
+    .timer-container { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; }
+    .timer-modes { display: flex; gap: 6px; margin-bottom: 32px; flex-wrap: wrap; justify-content: center; }
+    .mode-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 8px 16px; border-radius: 4px; font-family: 'Share Tech', monospace; font-size: 13px;
+      text-transform: uppercase; transition: .15s; }
     .mode-btn:hover { border-color: var(--accent); color: var(--accent); }
     .mode-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-
-    .timer-display {
-      font-family: 'Share Tech', monospace;
-      font-size: clamp(72px, 14vw, 120px);
-      color: var(--accent);
-      line-height: 1;
-      margin-bottom: 32px;
-      letter-spacing: 4px;
-    }
-
-    .timer-custom-input {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 24px;
-      font-family: 'Share Tech', monospace;
-      color: var(--text-muted);
-    }
-    .timer-custom-input input {
-      width: 80px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-family: 'Share Tech', monospace;
-      font-size: 16px;
-      text-align: center;
-      background: var(--bg);
-      color: var(--accent);
-      outline: none;
-    }
-
-    .timer-controls {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .timer-stats {
-      display: flex;
-      gap: 32px;
-      font-family: 'Share Tech', monospace;
-      font-size: 13px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
+    .timer-display { font-family: 'Share Tech', monospace; font-size: clamp(72px, 14vw, 120px);
+      color: var(--accent); line-height: 1; margin-bottom: 32px; letter-spacing: 4px; }
+    .timer-custom-input { display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+      font-family: 'Share Tech', monospace; color: var(--text-muted); }
+    .timer-custom-input input { width: 80px; padding: 10px; border: 1px solid var(--border);
+      border-radius: 4px; font-family: 'Share Tech', monospace; font-size: 16px; text-align: center;
+      background: var(--bg); color: var(--accent); outline: none; }
+    .timer-controls { display: flex; gap: 12px; margin-bottom: 24px; }
+    .timer-stats { display: flex; gap: 32px; font-family: 'Share Tech', monospace; font-size: 13px;
+      color: var(--text-muted); text-transform: uppercase; }
     .timer-stats span { color: var(--accent); }
-
-    /* --- GAMES LIST --- */
-    .game-list {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .game-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24px;
-      border-bottom: 1px solid var(--bg);
-      cursor: pointer;
-      transition: background .15s;
-      background: var(--surface);
-    }
+    .game-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .game-row { display: flex; justify-content: space-between; align-items: center; padding: 24px;
+      border-bottom: 1px solid var(--bg); cursor: pointer; transition: background .15s; background: var(--surface); }
     .game-row:last-child { border-bottom: none; }
     .game-row:hover { background: var(--bg); }
-
     .game-row h4 { font-size: 18px; margin-bottom: 4px; }
     .game-row p { font-size: 14px; color: var(--text-muted); }
-    
-    .game-row .play-btn {
-      background: var(--accent);
-      color: var(--bg);
-      padding: 8px 16px;
-      border-radius: 4px;
-      font-family: 'Share Tech', monospace;
-      font-size: 13px;
-      text-transform: uppercase;
-    }
-
-    /* --- PROFILE --- */
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 20px;
-    }
-    .profile-avatar-large {
-      width: 72px; height: 72px;
-      background: var(--accent); color: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; font-weight: 800;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
+    .game-row .play-btn { background: var(--accent); color: var(--bg); padding: 8px 16px;
+      border-radius: 4px; font-family: 'Share Tech', monospace; font-size: 13px; text-transform: uppercase; }
+    .profile-header { display: flex; align-items: center; gap: 20px; padding: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 20px; }
+    .profile-avatar-large { width: 72px; height: 72px; background: var(--accent); color: var(--bg);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800;
+      border-radius: 6px; flex-shrink: 0; }
     .profile-header h1 { font-size: 22px; margin-bottom: 2px; }
-    .profile-header p {
-      font-family: 'Share Tech', monospace;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .profile-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 16px;
-      border-radius: 4px;
-    }
-    .profile-item .label {
-      font-family: 'Share Tech', monospace;
-      font-size: 12px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .profile-item .value {
-      font-family: 'Share Tech', monospace;
-      font-size: 18px;
-      color: var(--accent);
-    }
-
+    .profile-header p { font-family: 'Share Tech', monospace; color: var(--text-muted); font-size: 14px; }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .profile-item { background: var(--surface); border: 1px solid var(--border); padding: 16px; border-radius: 4px; }
+    .profile-item .label { font-family: 'Share Tech', monospace; font-size: 12px; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 4px; }
+    .profile-item .value { font-family: 'Share Tech', monospace; font-size: 18px; color: var(--accent); }
     @media (max-width: 768px) {
       body { flex-direction: column; }
-      .sidebar {
-        width: 100%; height: auto; position: static;
-        border-right: none; border-bottom: 1px solid var(--border);
-        padding: 12px;
-      }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none;
+        border-bottom: 1px solid var(--border); padding: 12px; }
       .brand { padding: 8px 4px 12px; margin-bottom: 8px; }
-      .nav-links {
-        flex-direction: row; overflow-x: auto;
-        gap: 4px; padding-bottom: 8px;
-      }
+      .nav-links { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 8px; }
       .nav-label { display: none; }
       .nav-item { white-space: nowrap; width: auto; padding: 8px 12px; font-size: 13px; }
       .sidebar-footer { padding-top: 8px; flex-direction: row; gap: 8px; }
@@ -462,25 +157,25 @@
   </style>
 </head>
 <body>
-
   <aside class="sidebar">
     <a class="brand" href="index.html">
       <img src="icon.png" alt="Knoodle">
       <span>Knoodle</span>
     </a>
-    
     <div class="nav-links">
       <button class="nav-item active" data-target="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         Home
       </button>
-
       <div class="nav-label">Tools</div>
       <button class="nav-item" data-target="timer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         Timer
       </button>
-
+      <a class="nav-item" href="focus.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+        Focus Space
+      </a>
       <div class="nav-label">Games</div>
       <button class="nav-item" data-target="minesweeper">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 1 0-4 0H9a1 1 0 0 0-1 1v3a2 2 0 1 0 0 4v3a1 1 0 0 0 1 1h3a2 2 0 1 1 4 0h3a1 1 0 0 0 1-1v-3a2 2 0 1 0 0-4V8a1 1 0 0 0-1-1z"></path></svg>
@@ -490,19 +185,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path><path d="M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3 3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"></path></svg>
         Poker
       </button>
-
       <div class="nav-label">Account</div>
       <button class="nav-item" data-target="profile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         Profile
       </button>
     </div>
-
     <div class="sidebar-footer">
-      <div class="legal-links">
-        <a href="terms.html">Terms</a>
-        <a href="privacy.html">Privacy</a>
-      </div>
+      <div class="legal-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
       <button class="logout-btn" id="logoutBtn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
         Log out
@@ -522,24 +212,20 @@
     </header>
 
     <main class="content-area" id="mainContent" style="display:none;">
-      
       <div class="error-banner" id="errorBanner" style="display:none; padding:16px; background:#fcebe8; border:1px solid #f0b6ad; border-radius:4px; color:#a8453a; margin-bottom:20px;"></div>
 
-      <!-- HOME -->
       <section class="view active" id="view-home">
         <h1 class="page-title" id="dynamicGreeting">Welcome back.</h1>
         <p class="page-sub" id="dateLine">—</p>
-
         <div class="quote-card">
           <div class="quote-text" id="quoteText">"Loading quote..."</div>
           <div class="quote-author" id="quoteAuthor">—</div>
         </div>
-
         <div class="quick-grid">
-          <div class="quick-card" onclick="setView('timer')">
-            <h3>Focus Timer</h3>
-            <p>Pomodoro, short breaks, or a stopwatch to track your sessions.</p>
-            <span class="arrow">Open Timer →</span>
+          <div class="quick-card" onclick="window.location.href='focus.html'">
+            <h3>Focus Space</h3>
+            <p>Step into a calm 3D landscape and let the Pomodoro timer keep you in flow.</p>
+            <span class="arrow">Enter Focus Space →</span>
           </div>
           <div class="quick-card" onclick="launchRandomGame()">
             <h3>Surprise Me</h3>
@@ -547,33 +233,24 @@
             <span class="arrow">Launch Random Game →</span>
           </div>
         </div>
-
         <div class="card">
           <div class="card-header">Quick Launch</div>
           <div class="game-list">
             <div class="game-row" onclick="setView('minesweeper')">
-              <div>
-                <h4>Minesweeper</h4>
-                <p>Clear the grid without detonating a mine.</p>
-              </div>
+              <div><h4>Minesweeper</h4><p>Clear the grid without detonating a mine.</p></div>
               <span class="play-btn">Play</span>
             </div>
             <div class="game-row" onclick="setView('poker')">
-              <div>
-                <h4>After Hours Poker</h4>
-                <p>Texas Hold'em against adaptive AI.</p>
-              </div>
+              <div><h4>After Hours Poker</h4><p>Texas Hold'em against adaptive AI.</p></div>
               <span class="play-btn">Play</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TIMER -->
       <section class="view" id="view-timer">
         <h1 class="page-title">Focus Timer</h1>
         <p class="page-sub">Pick a mode. Get to work.</p>
-
         <div class="card">
           <div class="timer-container">
             <div class="timer-modes">
@@ -583,56 +260,48 @@
               <button class="mode-btn" data-mode="custom">Custom</button>
               <button class="mode-btn" data-mode="stopwatch">Stopwatch</button>
             </div>
-
             <div class="timer-display" id="timerDisplay">25:00</div>
-
             <div class="timer-custom-input" id="customInput" style="display:none;">
               <input type="number" id="customMinutes" value="25" min="1" max="180">
               <span>minutes</span>
             </div>
-
             <div class="timer-controls">
               <button class="btn btn-primary" id="timerStartBtn">Start</button>
               <button class="btn btn-secondary" id="timerResetBtn">Reset</button>
             </div>
-
             <div class="timer-stats">
               <span>Sessions: <span id="sessionCount">0</span></span>
               <span>Total focus: <span id="totalFocus">0m</span></span>
             </div>
           </div>
         </div>
+        <div class="card" style="text-align:center;">
+          <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px; line-height:1.6;">Want the full experience? Step into the 3D Focus Space for ambient sound, scenery, and a floating mini timer.</p>
+          <a href="focus.html" class="btn btn-primary">Open Focus Space</a>
+        </div>
       </section>
 
-      <!-- MINESWEEPER -->
       <section class="view" id="view-minesweeper">
         <h1 class="page-title">Minesweeper</h1>
         <p class="page-sub">Deductive logic puzzle</p>
         <div class="card">
-          <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 16px; line-height: 1.6;">
-            Uncover the grid without hitting a mine. Right-click to flag suspected mines. You have three lives — use them wisely.
-          </p>
+          <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 16px; line-height: 1.6;">Uncover the grid without hitting a mine. Right-click to flag suspected mines. You have three lives — use them wisely.</p>
           <a href="minesweeper.html" class="btn btn-primary">Launch Game</a>
         </div>
       </section>
 
-      <!-- POKER -->
       <section class="view" id="view-poker">
         <h1 class="page-title">After Hours Poker</h1>
         <p class="page-sub">Texas Hold'em against AI</p>
         <div class="card">
-          <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 16px; line-height: 1.6;">
-            Play Texas Hold'em against two AI opponents. Use the practice drills to learn the rules or sharpen specific skills with live coaching.
-          </p>
+          <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 16px; line-height: 1.6;">Play Texas Hold'em against two AI opponents. Use the practice drills to learn the rules or sharpen specific skills with live coaching.</p>
           <a href="poker.html" class="btn btn-primary">Launch Game</a>
         </div>
       </section>
 
-      <!-- PROFILE -->
       <section class="view" id="view-profile">
         <h1 class="page-title">Profile</h1>
         <p class="page-sub">Account details</p>
-
         <div class="profile-header">
           <div class="profile-avatar-large" id="profileAvatar">K</div>
           <div>
@@ -640,27 +309,15 @@
             <p>@<span id="profileUsername">username</span></p>
           </div>
         </div>
-
         <div class="profile-grid">
-          <div class="profile-item">
-            <div class="label">Email</div>
-            <div class="value" id="infoEmail" style="font-size:14px;">—</div>
-          </div>
-          <div class="profile-item">
-            <div class="label">Member Since</div>
-            <div class="value" id="infoJoined" style="font-size:14px;">—</div>
-          </div>
-          <div class="profile-item">
-            <div class="label">Minesweeper Wins</div>
-            <div class="value" id="infoMsWins">0</div>
-          </div>
-          <div class="profile-item">
-            <div class="label">Poker Hands Played</div>
-            <div class="value" id="infoPokerHands">0</div>
-          </div>
+          <div class="profile-item"><div class="label">Email</div><div class="value" id="infoEmail" style="font-size:14px;">—</div></div>
+          <div class="profile-item"><div class="label">Member Since</div><div class="value" id="infoJoined" style="font-size:14px;">—</div></div>
+          <div class="profile-item"><div class="label">Minesweeper Wins</div><div class="value" id="infoMsWins">0</div></div>
+          <div class="profile-item"><div class="label">Poker Hands Played</div><div class="value" id="infoPokerHands">0</div></div>
+          <div class="profile-item"><div class="label">Focus Sessions</div><div class="value" id="infoFocusSessions">0</div></div>
+          <div class="profile-item"><div class="label">Total Focus Time</div><div class="value" id="infoFocusTime">0m</div></div>
         </div>
       </section>
-
     </main>
   </div>
 
@@ -669,7 +326,6 @@
     const iconMoon = document.getElementById('iconMoon');
     const iconSun = document.getElementById('iconSun');
     const root = document.documentElement;
-
     function updateIcon(theme) {
       if (theme === 'dark') { iconMoon.style.display = 'none'; iconSun.style.display = 'block'; }
       else { iconMoon.style.display = 'block'; iconSun.style.display = 'none'; }
@@ -681,7 +337,6 @@
     } catch (e) {}
     root.setAttribute('data-theme', savedTheme);
     updateIcon(savedTheme);
-
     themeToggle.addEventListener('click', () => {
       const newTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', newTheme);
@@ -689,31 +344,25 @@
       try { localStorage.setItem('knoodle-theme', newTheme); } catch (e) {}
     });
 
-    // --- DYNAMIC GREETING ---
     const greetings = {
       morning: ["Good morning. Ready to focus?", "Morning. Let's get some work done.", "Early start. I respect it."],
       afternoon: ["Good afternoon. Back for more?", "Afternoon slump? Take a quick break.", "Good afternoon. What are we building today?"],
       evening: ["Good evening. Time to unwind?", "Evening. Let's keep it productive.", "Good evening. One last push?"],
       late: ["Burning the midnight oil?", "Late night. Don't forget to rest.", "Still up? The grid is waiting."]
     };
-
     function setGreeting() {
       const hour = new Date().getHours();
       let timeOfDay = "late";
       if (hour >= 5 && hour < 12) timeOfDay = "morning";
       else if (hour >= 12 && hour < 18) timeOfDay = "afternoon";
       else if (hour >= 18 && hour < 23) timeOfDay = "evening";
-
       const options = greetings[timeOfDay];
-      const randomMsg = options[Math.floor(Math.random() * options.length)];
-      document.getElementById('dynamicGreeting').textContent = randomMsg;
-      
-      document.getElementById('dateLine').textContent = new Date().toLocaleDateString('en-US', { 
-        weekday: 'long', month: 'long', day: 'numeric' 
+      document.getElementById('dynamicGreeting').textContent = options[Math.floor(Math.random() * options.length)];
+      document.getElementById('dateLine').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric'
       });
     }
 
-    // --- QUOTE OF THE DAY ---
     const quotes = [
       { text: "You have power over your mind - not outside events. Realize this, and you will find strength.", author: "Marcus Aurelius" },
       { text: "We suffer more often in imagination than in reality.", author: "Seneca" },
@@ -726,7 +375,6 @@
       { text: "No man is free who is not master of himself.", author: "Epictetus" },
       { text: "He who fears death will never do anything worth of a man who is alive.", author: "Seneca" }
     ];
-
     function setQuote() {
       const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
       const q = quotes[dayOfYear % quotes.length];
@@ -734,10 +382,8 @@
       document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
     }
 
-    // --- NAV ---
-    const navItems = document.querySelectorAll('.nav-item');
+    const navItems = document.querySelectorAll('.nav-item[data-target]');
     const views = document.querySelectorAll('.view');
-
     function setView(target) {
       navItems.forEach(nav => nav.classList.toggle('active', nav.dataset.target === target));
       views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
@@ -749,14 +395,11 @@
     window.setView = setView;
     navItems.forEach(item => item.addEventListener('click', () => setView(item.dataset.target)));
 
-    // --- RANDOM GAME LAUNCHER ---
     window.launchRandomGame = function() {
       const games = ['minesweeper.html', 'poker.html'];
-      const chosen = games[Math.floor(Math.random() * games.length)];
-      window.location.href = chosen;
+      window.location.href = games[Math.floor(Math.random() * games.length)];
     };
 
-    // --- TIMER ---
     const timerDisplay = document.getElementById('timerDisplay');
     const timerStartBtn = document.getElementById('timerStartBtn');
     const timerResetBtn = document.getElementById('timerResetBtn');
@@ -774,32 +417,40 @@
     };
 
     let timer = {
-      mode: 'pomodoro',
-      timeLeft: 25 * 60,
-      interval: null,
-      isRunning: false,
-      sessionCount: 0,
-      totalFocusSeconds: 0
+      mode: 'pomodoro', timeLeft: 25 * 60, interval: null, isRunning: false,
+      sessionCount: 0, totalFocusSeconds: 0,
+      lastSavedSessions: 0, lastSavedFocus: 0
     };
 
-    try {
-      const saved = JSON.parse(localStorage.getItem('knoodle_timer_stats') || '{}');
-      timer.sessionCount = saved.sessions || 0;
-      timer.totalFocusSeconds = saved.totalFocus || 0;
-    } catch (e) {}
-    updateTimerStats();
+    function readTimerStats() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('knoodle_timer_stats') || '{}');
+        timer.sessionCount = saved.sessions || 0;
+        timer.totalFocusSeconds = saved.totalFocus || 0;
+        timer.lastSavedSessions = timer.sessionCount;
+        timer.lastSavedFocus = timer.totalFocusSeconds;
+      } catch (e) {}
+      updateTimerStats();
+    }
+    readTimerStats();
 
     function updateTimerStats() {
       sessionCountEl.textContent = timer.sessionCount;
-      const m = Math.floor(timer.totalFocusSeconds / 60);
-      totalFocusEl.textContent = m + 'm';
+      totalFocusEl.textContent = Math.floor(timer.totalFocusSeconds / 60) + 'm';
     }
 
     function saveTimerStats() {
-      try { localStorage.setItem('knoodle_timer_stats', JSON.stringify({
-        sessions: timer.sessionCount,
-        totalFocus: timer.totalFocusSeconds
-      })); } catch (e) {}
+      try {
+        const existing = JSON.parse(localStorage.getItem('knoodle_timer_stats') || '{}');
+        const deltaSessions = timer.sessionCount - timer.lastSavedSessions;
+        const deltaFocus = timer.totalFocusSeconds - timer.lastSavedFocus;
+        localStorage.setItem('knoodle_timer_stats', JSON.stringify({
+          sessions: (existing.sessions || 0) + Math.max(0, deltaSessions),
+          totalFocus: (existing.totalFocus || 0) + Math.max(0, deltaFocus)
+        }));
+        timer.lastSavedSessions = timer.sessionCount;
+        timer.lastSavedFocus = timer.totalFocusSeconds;
+      } catch (e) {}
     }
 
     function formatTime(sec) {
@@ -807,16 +458,12 @@
       const s = String(sec % 60).padStart(2, '0');
       return `${m}:${s}`;
     }
-
-    function renderTimer() {
-      timerDisplay.textContent = formatTime(timer.timeLeft);
-    }
+    function renderTimer() { timerDisplay.textContent = formatTime(timer.timeLeft); }
 
     function setTimerMode(mode) {
       if (timer.isRunning) return;
       timer.mode = mode;
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-
       if (mode === 'custom') {
         customInput.style.display = 'flex';
         timer.timeLeft = Math.max(1, parseInt(customMinutes.value) || 25) * 60;
@@ -830,7 +477,6 @@
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => setTimerMode(btn.dataset.mode));
     });
-
     customMinutes.addEventListener('input', () => {
       if (timer.mode === 'custom' && !timer.isRunning) {
         timer.timeLeft = Math.max(1, parseInt(customMinutes.value) || 25) * 60;
@@ -862,7 +508,6 @@
         renderTimer();
       }, 1000);
     }
-
     function pauseTimer() {
       timer.isRunning = false;
       clearInterval(timer.interval);
@@ -871,12 +516,7 @@
       saveTimerStats();
       updateTimerStats();
     }
-
-    timerStartBtn.addEventListener('click', () => {
-      if (timer.isRunning) pauseTimer();
-      else startTimer();
-    });
-
+    timerStartBtn.addEventListener('click', () => { if (timer.isRunning) pauseTimer(); else startTimer(); });
     timerResetBtn.addEventListener('click', () => {
       pauseTimer();
       timer.timeLeft = MODES[timer.mode].seconds;
@@ -884,36 +524,22 @@
       renderTimer();
     });
 
-    // --- INIT ---
     setGreeting();
     setQuote();
     renderTimer();
 
-    // --- SUPABASE ---
     async function loadDashboard() {
       let sessionData;
-      try {
-        sessionData = await supabaseClient.auth.getSession();
-      } catch (e) {
-        showError("Couldn't reach the server.");
-        return;
-      }
+      try { sessionData = await supabaseClient.auth.getSession(); }
+      catch (e) { showError("Couldn't reach the server."); return; }
       const { data, error } = sessionData;
-      if (error || !data.session) {
-        window.location.replace("login.html");
-        return;
-      }
-
+      if (error || !data.session) { window.location.replace("login.html"); return; }
       const user = data.session.user;
       window.KNOODLE_USER_ID = user.id;
 
       let profile = null;
       try {
-        const result = await supabaseClient
-          .from("profiles")
-          .select("username, display_name")
-          .eq("id", user.id)
-          .maybeSingle();
+        const result = await supabaseClient.from("profiles").select("username, display_name").eq("id", user.id).maybeSingle();
         profile = result.data;
       } catch (e) {}
 
@@ -921,7 +547,6 @@
       const username = profile?.username || "user";
       const email = user.email || "Not available";
       const joined = new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
       const stats = readGameStats();
 
       document.getElementById('topbarAvatar').textContent = displayName.charAt(0).toUpperCase();
@@ -933,16 +558,23 @@
       document.getElementById('infoMsWins').textContent = stats.msWins;
       document.getElementById('infoPokerHands').textContent = stats.pokerHands;
 
+      let focusSessions = 0, focusTimeSec = 0;
+      try {
+        const t = JSON.parse(localStorage.getItem('knoodle_timer_stats') || '{}');
+        focusSessions = t.sessions || 0;
+        focusTimeSec = t.totalFocus || 0;
+      } catch (e) {}
+      document.getElementById('infoFocusSessions').textContent = focusSessions;
+      document.getElementById('infoFocusTime').textContent = Math.floor(focusTimeSec / 60) + 'm';
+
       document.getElementById('mainContent').style.display = 'block';
     }
-
     function showError(msg) {
       document.getElementById('mainContent').style.display = 'block';
       const banner = document.getElementById('errorBanner');
       banner.textContent = msg;
       banner.style.display = 'block';
     }
-
     async function signOut() {
       const { error } = await supabaseClient.auth.signOut();
       if (error) { alert("Couldn't log out."); return; }
@@ -951,12 +583,10 @@
     document.getElementById('logoutBtn').addEventListener('click', signOut);
 
     function readGameStats() {
-      let msWins = 0;
-      let pokerHands = 0;
+      let msWins = 0, pokerHands = 0;
       try {
         const msData = localStorage.getItem('knoodle_ms_stats');
         if (msData) msWins = JSON.parse(msData).won || 0;
-
         const pokerData = localStorage.getItem('knoodle_poker_stats');
         if (pokerData) pokerHands = JSON.parse(pokerData).played || 0;
       } catch (e) {}
