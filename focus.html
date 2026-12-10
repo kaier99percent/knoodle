@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Space — Knoodle</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Share+Tech&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="knoodle-sync.js"></script>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#dff1ff}
+  canvas{display:block}
+  #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 42%,rgba(0,0,0,0) 55%,rgba(25,55,85,.20) 100%);transition:background 1.5s}
+  .knoodle-chrome{position:fixed;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:50;pointer-events:none;font-family:'Outfit',sans-serif;gap:12px}
+  .knoodle-chrome>*{pointer-events:auto}
+  .knoodle-left,.knoodle-right{display:flex;gap:8px;align-items:center}
+  .knoodle-pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(122,170,206,.45);color:#355872;text-decoration:none;font-family:'Share Tech',monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;box-shadow:0 6px 18px rgba(53,88,114,.15);transition:transform .15s,background .15s,border-color .15s,color .15s}
+  .knoodle-pill:hover{background:#fff;border-color:#7AAACE;color:#24425c;transform:translateY(-1px)}
+  .knoodle-brand{font-family:'Outfit',sans-serif;font-size:14px;letter-spacing:-.3px;text-transform:none}
+  .knoodle-brand img{width:20px;height:20px;border-radius:4px}
+  .knoodle-brand span{font-weight:800}
+  .knoodle-brand .brand-sep{opacity:.45;font-weight:500}
+  .knoodle-brand .brand-page{font-weight:600;color:#7AAACE}
+  .knoodle-icon{width:40px;height:40px;border-radius:12px;border:1px solid rgba(122,170,206,.45);background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);color:#355872;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(53,88,114,.15);transition:transform .15s,background .15s,border-color .15s,color .15s}
+  .knoodle-icon:hover{background:#fff;border-color:#7AAACE;color:#24425c;transform:translateY(-1px)}
+  .knoodle-avatar{width:40px;height:40px;border-radius:12px;background:#355872;color:#F7F8F0;display:inline-flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;border:1px solid rgba(122,170,206,.45);box-shadow:0 6px 18px rgba(53,88,114,.15)}
+  html[data-theme="dark"] .knoodle-pill,html[data-theme="dark"] .knoodle-icon{background:rgba(36,49,64,.85);border-color:rgba(53,88,114,.7);color:#9CD5FF;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .knoodle-pill:hover,html[data-theme="dark"] .knoodle-icon:hover{background:rgba(36,49,64,1);border-color:#9CD5FF;color:#F7F8F0}
+  html[data-theme="dark"] .knoodle-brand span{color:#F7F8F0}
+  html[data-theme="dark"] .knoodle-brand .brand-page{color:#9CD5FF}
+  html[data-theme="dark"] .knoodle-avatar{background:#9CD5FF;color:#1a222a;border-color:rgba(53,88,114,.7)}
+  @media (max-width:560px){
+    .knoodle-chrome{top:12px;left:12px;right:12px;gap:6px}
+    .knoodle-pill{padding:0 10px;height:36px;font-size:11px;gap:6px}
+    .knoodle-pill .label-long{display:none}
+    .knoodle-icon,.knoodle-avatar{width:36px;height:36px;border-radius:10px}
+    .knoodle-brand img{width:18px;height:18px}
+    .knoodle-brand .brand-page{display:none}
+  }
+  #timer-ui{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;width:min(400px,calc(100vw - 32px));padding:12px 18px 14px;border-radius:26px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 12px 44px rgba(50,80,110,.20),0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(122,170,206,.35);font-family:'Outfit',ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,-apple-system,sans-serif;color:#2b3a4a;user-select:none;-webkit-user-select:none;--accent:rgb(255,122,92);--accent-rgb:255,122,92}
+  #timer-ui[data-night="true"]{background:rgba(30,35,55,.68);color:#e4ecf5;box-shadow:0 12px 44px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.1) inset,0 0 0 1px rgba(156,213,255,.15)}
+  #timer-ui[data-mode="pomodoro"][data-phase="focus"]{--accent:rgb(255,122,92);--accent-rgb:255,122,92}
+  #timer-ui[data-mode="pomodoro"][data-phase="short"]{--accent:rgb(92,201,154);--accent-rgb:92,201,154}
+  #timer-ui[data-mode="pomodoro"][data-phase="long"]{--accent:rgb(157,141,241);--accent-rgb:157,141,241}
+  #timer-ui[data-mode="timer"]{--accent:rgb(90,169,230);--accent-rgb:90,169,230}
+  #timer-ui[data-mode="stopwatch"]{--accent:rgb(240,168,104);--accent-rgb:240,168,104}
+  #timer-ui[data-night="true"] .tab{color:#9aacc4}
+  #timer-ui[data-night="true"] .tab.active{background:rgba(255,255,255,.15);color:var(--accent)}
+  #timer-ui[data-night="true"] .phase-tabs button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.1);color:#9aacc4}
+  #timer-ui[data-night="true"] .custom-row button{background:rgba(255,255,255,.1);color:#9aacc4}
+  #timer-ui[data-night="true"] .progress{background:rgba(255,255,255,.15)}
+  #timer-ui[data-night="true"] .info-line{color:#9aacc4}
+  #timer-ui[data-night="true"] .dots span{background:rgba(255,255,255,.2)}
+  #timer-ui[data-night="true"] #btn-reset,#timer-ui[data-night="true"] #btn-settings{background:rgba(255,255,255,.1);color:#9aacc4}
+  #timer-ui[data-night="true"] .settings-panel{border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .setting-row{color:#c8d4e4}
+  #timer-ui[data-night="true"] .stepper button{background:rgba(255,255,255,.1);color:#9aacc4}
+  #timer-ui[data-night="true"] .preset{background:rgba(255,255,255,.1);color:#9aacc4;border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .toggle{background:rgba(255,255,255,.1);color:#9aacc4;border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .noise-btn{background:rgba(255,255,255,.1);color:#9aacc4;border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .yt-preset{background:rgba(255,255,255,.1);color:#9aacc4;border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .yt-row input{background:rgba(255,255,255,.1);color:#e4ecf5;border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .world-btn{background:rgba(255,255,255,.1);color:#9aacc4;border-color:rgba(255,255,255,.1)}
+  #timer-ui[data-night="true"] .stats-row{background:rgba(255,255,255,.06)}
+  #timer-ui[data-night="true"] .quote-row{background:rgba(255,255,255,.06);color:#c8d4e4}
+  .top-actions{display:flex;justify-content:flex-end;gap:4px;margin-bottom:6px}
+  .icon-btn{width:24px;height:24px;border-radius:6px;border:none;background:rgba(0,0,0,.05);color:#6b7a8a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .15s,color .15s}
+  .icon-btn:hover{background:rgba(0,0,0,.10);color:#3b4a5a}
+  .icon-btn.active{background:var(--accent);color:#fff}
+  .icon-btn:disabled{opacity:.4;cursor:not-allowed}
+  #timer-ui[data-night="true"] .icon-btn{background:rgba(255,255,255,.1);color:#9aacc4}
+  #timer-ui[data-night="true"] .icon-btn.active{background:var(--accent);color:#fff}
+  .tabs{display:flex;gap:4px;background:rgba(0,0,0,.05);border-radius:13px;padding:4px;margin-bottom:10px}
+  .tab{flex:1;border:none;background:transparent;padding:8px 4px;border-radius:9px;font-size:12px;font-weight:700;color:#6b7a8a;cursor:pointer;font-family:inherit;transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
+  .tab.active{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.10)}
+  .phase-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+  .phase-tabs button{border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.55);padding:5px 13px;border-radius:999px;font-size:11px;font-weight:700;color:#6b7a8a;cursor:pointer;font-family:inherit;transition:all .2s}
+  .phase-tabs button.active{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(var(--accent-rgb),.35)}
+  .topic-chip{display:none;align-items:center;gap:6px;padding:4px 12px;margin-bottom:8px;border-radius:999px;background:rgba(0,0,0,.06);font-family:'Share Tech',monospace;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;text-transform:uppercase;letter-spacing:.4px;border:1px solid transparent;align-self:flex-start}
+  #timer-ui[data-night="true"] .topic-chip{background:rgba(255,255,255,.08)}
+  .topic-chip:hover{border-color:var(--accent)}
+  .chip-dot{width:8px;height:8px;border-radius:50%}
+  .custom-row{display:none;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px;font-size:14px;font-weight:700;color:#4a5a6a}
+  .custom-row button{width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.06);color:#4a5a6a;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1;transition:background .15s,transform .1s}
+  .custom-row button:active{transform:scale(.92)}
+  .time-display{text-align:center;font-size:56px;font-weight:800;letter-spacing:-1.5px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 12px;transition:color .3s;min-height:56px}
+  #timer-ui[data-running="true"] .time-display{text-shadow:0 0 30px rgba(var(--accent-rgb),.30)}
+  .progress{height:6px;background:rgba(0,0,0,.07);border-radius:3px;overflow:hidden;margin-bottom:12px}
+  .progress-fill{height:100%;width:0%;background:var(--accent);border-radius:3px;transition:width .12s linear,background .3s}
+  .info-line{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:600;color:#6b7a8a;margin-bottom:12px;min-height:16px;flex-wrap:wrap}
+  .dots{display:flex;gap:5px}
+  .dots span{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.13);transition:background .25s,transform .25s}
+  .dots span.filled{background:var(--accent);transform:scale(1.15)}
+  .stats-row{display:flex;gap:6px;margin:8px 0 4px;font-size:11px;font-weight:600;color:#6b7a8a;justify-content:space-between;padding:8px 10px;background:rgba(var(--accent-rgb),.08);border-radius:10px}
+  .stat-item{text-align:center;flex:1}
+  .stat-value{display:block;font-size:14px;font-weight:800;color:var(--accent);line-height:1.1}
+  .quote-row{display:flex;align-items:center;gap:8px;padding:9px 12px;margin:8px 0 10px;background:rgba(var(--accent-rgb),.07);border-radius:12px;font-size:12px;font-weight:600;font-style:italic;line-height:1.4;color:#5a6a7a;min-height:42px}
+  .quote-text{flex:1}
+  .quote-text.animating{animation:quoteFade .35s ease-out}
+  @keyframes quoteFade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+  .quote-btn{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:none;background:transparent;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .15s,transform .4s}
+  .quote-btn:hover{background:rgba(var(--accent-rgb),.18)}
+  .quote-btn:active{transform:rotate(180deg)}
+  .timer-controls{display:flex;gap:8px}
+  .timer-controls button{padding:12px 10px;border-radius:14px;border:none;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .12s,filter .15s,background .15s}
+  #btn-start{flex:1;background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(var(--accent-rgb),.35)}
+  #btn-start:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  #btn-start:active{transform:translateY(0) scale(.98)}
+  #btn-end{flex:0 0 72px;background:rgba(201,79,79,.1);color:#c94f4f;font-size:13px;display:none}
+  #btn-end:hover{background:rgba(201,79,79,.18)}
+  #btn-reset{flex:0 0 74px;background:rgba(0,0,0,.06);color:#5a6a7a}
+  #btn-settings{flex:0 0 82px;background:rgba(0,0,0,.06);color:#5a6a7a;font-size:13px}
+  #btn-settings.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(var(--accent-rgb),.30)}
+  @keyframes pulseGlow{0%,100%{text-shadow:0 0 0 rgba(var(--accent-rgb),0)}50%{text-shadow:0 0 34px rgba(var(--accent-rgb),.75)}}
+  .time-display.pulse{animation:pulseGlow .7s ease-in-out 2}
+  .settings-panel{display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08);animation:slideDown .22s ease-out;max-height:52vh;overflow-y:auto;padding-right:2px}
+  .settings-panel.open{display:block}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:13px;font-weight:600;color:#4a5a6a;gap:10px}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper button{width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.06);color:#4a5a6a;font-size:14px;font-weight:700;cursor:pointer;line-height:1;font-family:inherit;transition:background .15s,transform .1s}
+  .stepper button:active{transform:scale(.9)}
+  .stepper span{min-width:28px;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+  .preset-row{display:flex;gap:6px;margin:10px 0 6px}
+  .preset{flex:1;padding:7px 4px;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.6);font-size:11px;font-weight:700;color:#5a6a7a;cursor:pointer;font-family:inherit;transition:background .15s}
+  .preset.active{background:var(--accent);color:#fff;border-color:transparent}
+  .toggle{padding:5px 14px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:rgba(0,0,0,.05);font-weight:700;font-size:12px;color:#5a6a7a;cursor:pointer;min-width:54px;font-family:inherit;transition:all .2s}
+  .toggle[data-on="true"]{background:var(--accent);color:#fff;border-color:transparent}
+  .toggle:disabled{opacity:.5;cursor:not-allowed}
+  .sound-section{margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.07)}
+  .sound-title{font-size:11px;font-weight:800;color:#8a9aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .noise-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .noise-btn{padding:6px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.55);font-size:11px;font-weight:700;color:#5a6a7a;cursor:pointer;font-family:inherit;transition:all .2s}
+  .noise-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+  .volume-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+  .volume-row input[type="range"]{flex:1;accent-color:var(--accent);height:4px}
+  .music-note{font-size:10px;color:#8a9aaa;margin-top:4px;line-height:1.4}
+  .yt-presets{display:flex;gap:5px;margin-bottom:8px}
+  .yt-preset{flex:1;padding:9px 4px;border-radius:10px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.55);font-size:10px;font-weight:700;color:#5a6a7a;cursor:pointer;font-family:inherit;transition:all .18s;line-height:1.25;text-align:center}
+  .yt-preset.active{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(var(--accent-rgb),.30)}
+  .yt-row{display:flex;gap:6px;margin-top:4px}
+  .yt-row input{flex:1;padding:7px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.7);font-family:inherit;font-size:12px;color:#3a4a5a;outline:none;min-width:0}
+  .yt-row button{padding:7px 12px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:700;font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+  #yt-player-wrap{margin-top:8px;border-radius:12px;overflow:hidden;display:none;aspect-ratio:16/9;background:#000}
+  #yt-player-wrap.visible{display:block}
+  #yt-player-wrap iframe{width:100%;height:100%;border:none}
+  .world-row{display:flex;gap:5px;margin:6px 0}
+  .world-btn{flex:1;padding:7px 6px;border-radius:10px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.55);font-size:11px;font-weight:700;color:#5a6a7a;cursor:pointer;font-family:inherit;transition:all .2s}
+  .world-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+  .session-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;animation:modalIn .2s ease}
+  @keyframes modalIn{from{opacity:0}to{opacity:1}}
+  .session-modal-inner{background:#fff;color:#2b3a4a;border-radius:20px;padding:24px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:'Outfit',sans-serif}
+  .session-modal h2{font-size:20px;margin-bottom:6px;letter-spacing:-.3px}
+  .session-modal p{font-size:13px;color:#8a9aaa;margin-bottom:18px;line-height:1.4}
+  .session-modal label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#8a9aaa;margin-bottom:6px}
+  .session-modal input,.session-modal textarea{width:100%;padding:11px 14px;border:1px solid rgba(0,0,0,.12);border-radius:10px;font-family:'Outfit',inherit;font-size:14px;background:#f7f8f0;color:#2b3a4a;margin-bottom:14px;outline:none;resize:vertical}
+  .session-modal input:focus,.session-modal textarea:focus{border-color:#ff7a5c}
+  .session-modal textarea{min-height:60px}
+  .session-modal-actions{display:flex;gap:8px;margin-top:6px}
+  .session-modal-actions button{padding:11px 18px;border-radius:10px;border:none;font-family:'Outfit',inherit;font-weight:700;font-size:14px;cursor:pointer;transition:filter .15s,background .15s}
+  .session-modal-save{flex:1;background:#ff7a5c;color:#fff}
+  .session-modal-save:hover{filter:brightness(1.07)}
+  .session-modal-discard{flex:0 0 auto;background:rgba(0,0,0,.08);color:#5a6a7a}
+  .session-modal-discard:hover{background:rgba(0,0,0,.14)}
+  @media (max-width:420px){
+    #timer-ui{padding:10px 14px 11px;bottom:14px;border-radius:22px}
+    .time-display{font-size:44px;min-height:44px}
+    .tab{font-size:11px;padding:7px 3px}
+    #btn-reset{flex-basis:66px;font-size:13px}
+    #btn-settings{flex-basis:72px;font-size:12px}
+    .yt-preset{font-size:9px;padding:8px 2px}
+    .quote-row{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+
+<div class="knoodle-chrome">
+  <div class="knoodle-left">
+    <a href="dashboard.html" class="knoodle-pill" title="Back to dashboard">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span class="label-long">Dashboard</span>
+    </a>
+    <div class="knoodle-pill knoodle-brand" style="cursor:default">
+      <img src="icon.png" alt="">
+      <span>Knoodle</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-page">Focus</span>
+    </div>
+  </div>
+  <div class="knoodle-right">
+    <button class="knoodle-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+      <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+    </button>
+    <div class="knoodle-avatar" id="knoodleAvatar" title="Signed in">K</div>
+  </div>
+</div>
+
+<div id="timer-ui" data-mode="pomodoro" data-phase="focus" data-running="false" data-night="false">
+  <div class="top-actions">
+    <button id="btn-fullscreen" class="icon-btn" title="Fullscreen"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button>
+    <button id="btn-pip" class="icon-btn" title="Mini timer"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="1.6"/><rect x="7.6" y="7.2" width="5.2" height="4.4" rx="0.8" fill="currentColor" stroke="none" opacity="0.55"/></svg></button>
+  </div>
+  <div class="tabs" id="mode-tabs">
+    <button class="tab active" data-mode="pomodoro">Pomodoro</button>
+    <button class="tab" data-mode="timer">Timer</button>
+    <button class="tab" data-mode="stopwatch">Stopwatch</button>
+  </div>
+  <div class="phase-tabs" id="phase-tabs">
+    <button class="active" data-phase="focus">Focus</button>
+    <button data-phase="short">Short Break</button>
+    <button data-phase="long">Long Break</button>
+  </div>
+  <button class="topic-chip" id="topic-chip" title="Choose topic"></button>
+  <div class="custom-row" id="custom-row"><button id="btn-minus">−</button><span id="custom-minutes">5 min</span><button id="btn-plus">+</button></div>
+  <div class="time-display" id="time-display">25:00</div>
+  <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="info-line"><span id="info-label">Focus · session 1 of 4</span><div class="dots" id="dots"><span></span><span></span><span></span><span></span></div></div>
+  <div class="stats-row">
+    <div class="stat-item"><span class="stat-value" id="stat-today">0m</span>Today</div>
+    <div class="stat-item"><span class="stat-value" id="stat-sessions">0</span>Sessions</div>
+    <div class="stat-item"><span class="stat-value" id="stat-streak">0</span>Streak</div>
+  </div>
+  <div class="quote-row"><span class="quote-text" id="quote-text">Small steps every day lead to big results.</span><button class="quote-btn" id="quote-btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8A6 6 0 1 1 8 2M14 2v4h-4"/></svg></button></div>
+  <div class="timer-controls">
+    <button id="btn-start">Start</button>
+    <button id="btn-end" title="End session early">End</button>
+    <button id="btn-reset" title="Double-click to reset full cycle">Reset</button>
+    <button id="btn-settings">Settings</button>
+  </div>
+
+  <div class="settings-panel" id="settings-panel">
+    <div class="setting-row"><label>Focus</label><div class="stepper"><button data-target="focus" data-dir="-1">−</button><span id="focus-val">25</span><button data-target="focus" data-dir="1">+</button></div></div>
+    <div class="setting-row"><label>Short Break</label><div class="stepper"><button data-target="short" data-dir="-1">−</button><span id="short-val">5</span><button data-target="short" data-dir="1">+</button></div></div>
+    <div class="setting-row"><label>Long Break</label><div class="stepper"><button data-target="long" data-dir="-1">−</button><span id="long-val">15</span><button data-target="long" data-dir="1">+</button></div></div>
+    <div class="setting-row"><label>Long break every</label><div class="stepper"><button data-target="interval" data-dir="-1">−</button><span id="interval-val">4</span><button data-target="interval" data-dir="1">+</button></div></div>
+    <div class="preset-row">
+      <button class="preset" data-focus="25" data-short="5" data-long="15">25/5/15</button>
+      <button class="preset" data-focus="50" data-short="10" data-long="20">50/10/20</button>
+      <button class="preset" data-focus="90" data-short="20" data-long="30">90/20/30</button>
+    </div>
+    <div class="setting-row"><label>Auto-start next</label><button class="toggle" id="toggle-autostart" data-on="false">Off</button></div>
+    <div class="setting-row"><label>Sound</label><button class="toggle" id="toggle-sound" data-on="true">On</button></div>
+    <div class="setting-row"><label>Notifications</label><button class="toggle" id="toggle-notif" data-on="false">Enable</button></div>
+    <div class="sound-section">
+      <div class="sound-title">Weather</div>
+      <div class="world-row" id="weather-row">
+        <button class="world-btn active" data-weather="clear">Clear</button>
+        <button class="world-btn" data-weather="rain">Rain</button>
+        <button class="world-btn" data-weather="snow">Snow</button>
+      </div>
+      <div class="music-note">Time of day follows your focus. Day during focus, night during breaks.</div>
+    </div>
+    <div class="sound-section">
+      <div class="sound-title">Ambient Noise</div>
+      <div class="noise-row" id="noise-row">
+        <button class="noise-btn" data-noise="white">White</button>
+        <button class="noise-btn" data-noise="pink">Pink</button>
+        <button class="noise-btn" data-noise="brown">Brown</button>
+        <button class="noise-btn" data-noise="rain">Rain</button>
+      </div>
+      <div class="volume-row"><span style="font-size:11px;font-weight:700;color:#8a9aaa">Vol</span><input type="range" id="noise-volume" min="0" max="100" value="40"><span id="noise-volume-label" style="font-size:11px;font-weight:700;color:var(--accent);min-width:28px;text-align:right">40%</span></div>
+      <div class="sound-title" style="margin-top:10px">Lofi Radio</div>
+      <div class="yt-presets">
+        <button class="yt-preset" data-yt="4xDzrJKXOOY">Lofi Boy<br>Synthwave</button>
+        <button class="yt-preset" data-yt="rFZHOHl-L8A">Lofi Girl</button>
+        <button class="yt-preset" data-yt="7NOSDKb0HlU">Chillhop</button>
+      </div>
+      <div class="yt-row"><input type="text" id="yt-input" placeholder="Or paste any YouTube URL"><button id="yt-load">Load</button></div>
+      <div id="yt-player-wrap"><div id="yt-player"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="session-modal" id="session-modal" role="dialog" aria-modal="true">
+  <div class="session-modal-inner">
+    <h2 id="modal-title">Session complete</h2>
+    <p>Give it a name so you can find it later. Both fields are optional.</p>
+    <label for="modal-name">Name</label>
+    <input type="text" id="modal-name" maxlength="80" placeholder="Chapter 4 outline">
+    <label for="modal-note">Note</label>
+    <textarea id="modal-note" maxlength="240" placeholder="How did it go?"></textarea>
+    <div class="session-modal-actions">
+      <button class="session-modal-save" id="modal-save">Save session</button>
+      <button class="session-modal-discard" id="modal-discard">Discard</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script>
+  window.__worldState = { timeOfDay: 12, targetTime: 12, weather: 'clear' };
+  (function setupChrome() {
+    const root = document.documentElement;
+    const moon = document.getElementById('themeIconMoon');
+    const sun = document.getElementById('themeIconSun');
+    let t = 'light';
+    try { if (localStorage.getItem('knoodle-theme')) t = localStorage.getItem('knoodle-theme'); else if (matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; } catch (e) {}
+    root.setAttribute('data-theme', t);
+    moon.style.display = t === 'dark' ? 'none' : 'block';
+    sun.style.display = t === 'dark' ? 'block' : 'none';
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const n = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', n);
+      moon.style.display = n === 'dark' ? 'none' : 'block';
+      sun.style.display = n === 'dark' ? 'block' : 'none';
+      try { localStorage.setItem('knoodle-theme', n); } catch (e) {}
+    });
+  })();
+  (async function loadUser() {
+    if (typeof supabaseClient === 'undefined') return;
+    try {
+      const { data } = await supabaseClient.auth.getSession();
+      if (!data || !data.session) { window.location.replace('login.html'); return; }
+      const user = data.session.user;
+      let name = user.email ? user.email.split('@')[0] : 'K';
+      try {
+        const { data: p } = await supabaseClient.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+        if (p && p.display_name) name = p.display_name;
+      } catch (e) {}
+      const av = document.getElementById('knoodleAvatar');
+      if (av) { av.textContent = name.charAt(0).toUpperCase(); av.title = name; }
+    } catch (e) {}
+  })();
+</script>
+
+<!-- ================================================================
+     3D SCENE MODULE — KEEP YOUR EXISTING ONE HERE
+     ================================================================
+     Copy the entire <script type="module">…</script> block from your
+     current focus.html and paste it here. Nothing in it has changed.
+     ================================================================ -->
+
+<script>
+(async () => {
+  await window.KnoodleSync.init();
+
+  const ui = document.getElementById('timer-ui');
+  const displayEl = document.getElementById('time-display');
+  const progressEl = document.getElementById('progress-fill');
+  const progressBar = progressEl.parentElement;
+  const infoLabel = document.getElementById('info-label');
+  const dotsEl = document.getElementById('dots');
+  const phaseTabs = document.getElementById('phase-tabs');
+  const customRow = document.getElementById('custom-row');
+  const customMinEl = document.getElementById('custom-minutes');
+  const btnStart = document.getElementById('btn-start');
+  const btnReset = document.getElementById('btn-reset');
+  const btnEnd = document.getElementById('btn-end');
+  const btnSettings = document.getElementById('btn-settings');
+  const settingsPanel = document.getElementById('settings-panel');
+  const modeTabs = [...document.querySelectorAll('#mode-tabs .tab')];
+  const phaseBtns = [...document.querySelectorAll('#phase-tabs button')];
+  const focusVal = document.getElementById('focus-val');
+  const shortVal = document.getElementById('short-val');
+  const longVal = document.getElementById('long-val');
+  const intervalVal = document.getElementById('interval-val');
+  const presets = [...document.querySelectorAll('.preset')];
+  const toggleAuto = document.getElementById('toggle-autostart');
+  const toggleSound = document.getElementById('toggle-sound');
+  const toggleNotif = document.getElementById('toggle-notif');
+  const stepperBtns = [...document.querySelectorAll('.stepper button')];
+  const noiseBtns = [...document.querySelectorAll('.noise-btn')];
+  const noiseVol = document.getElementById('noise-volume');
+  const noiseVolLabel = document.getElementById('noise-volume-label');
+  const ytInput = document.getElementById('yt-input');
+  const ytLoad = document.getElementById('yt-load');
+  const ytWrap = document.getElementById('yt-player-wrap');
+  const ytPresets = [...document.querySelectorAll('.yt-preset')];
+  const weatherRow = document.getElementById('weather-row');
+  const weatherBtns = [...weatherRow.querySelectorAll('.world-btn')];
+  const statToday = document.getElementById('stat-today');
+  const statSessions = document.getElementById('stat-sessions');
+  const statStreak = document.getElementById('stat-streak');
+  const quoteText = document.getElementById('quote-text');
+  const quoteBtn = document.getElementById('quote-btn');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnPip = document.getElementById('btn-pip');
+  const topicChipEl = document.getElementById('topic-chip');
+  const modal = document.getElementById('session-modal');
+  const modalNameInput = document.getElementById('modal-name');
+  const modalNoteInput = document.getElementById('modal-note');
+  const modalTitle = document.getElementById('modal-title');
+  const modalSave = document.getElementById('modal-save');
+  const modalDiscard = document.getElementById('modal-discard');
+
+  const STORAGE_KEY = 'pomodoro-3d-v6';
+  const state = {
+    mode:'pomodoro', phase:'focus', running:false,
+    startTime:0, elapsedBeforePause:0, customMinutes:5, completedFocus:0,
+    settings:{ focus:25, short:5, long:15, interval:4, autoStart:false, sound:true },
+    audio:{ enabled:false, type:null, volume:0.4 },
+    world:{ weather:'clear' },
+    stats:{ todayFocusSeconds:0, todaySessions:0, todayDate:new Date().toDateString(), streak:0, lastFocusDate:null },
+    sessionStartedAt:0, pendingSession:null, activeTopicId:null
+  };
+
+  try { const r = KnoodleSync.getSettings(); if (r && Object.keys(r).length) Object.assign(state.settings, r); } catch (e) {}
+
+  function saveAll() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings:state.settings, audio:{ volume:state.audio.volume }, world:state.world, stats:state.stats })); } catch (e) {}
+    try { KnoodleSync.persistSettings(state.settings); } catch (e) {}
+  }
+  function loadAll() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.settings) Object.assign(state.settings, d.settings);
+      if (d.audio && typeof d.audio.volume === 'number') state.audio.volume = d.audio.volume;
+      if (d.world && d.world.weather) state.world.weather = d.world.weather;
+      if (d.stats) Object.assign(state.stats, d.stats);
+      if (state.stats.todayDate !== new Date().toDateString()) {
+        state.stats.todayFocusSeconds = 0; state.stats.todaySessions = 0; state.stats.todayDate = new Date().toDateString();
+      }
+    } catch (e) {}
+  }
+  loadAll();
+
+  function syncWorldTo3D() { window.__worldState.weather = state.world.weather; }
+  syncWorldTo3D();
+
+  function updateTargetTime() {
+    const isBreak = state.mode === 'pomodoro' && (state.phase === 'short' || state.phase === 'long');
+    window.__worldState.targetTime = isBreak ? 0 : 12;
+  }
+  updateTargetTime();
+
+  function renderTopicChip() {
+    const t = state.activeTopicId ? KnoodleSync.topics.get(state.activeTopicId) : null;
+    if (t) {
+      topicChipEl.innerHTML = `<span class="chip-dot" style="background:${t.color}"></span>${t.name.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}`;
+      topicChipEl.style.display = 'inline-flex';
+    } else topicChipEl.style.display = 'none';
+  }
+  renderTopicChip();
+
+  topicChipEl.addEventListener('click', () => {
+    const topics = KnoodleSync.topics.list();
+    if (!topics.length) {
+      const name = prompt('No topics yet. Name a new topic:');
+      if (!name) return;
+      const t = KnoodleSync.topics.add(name.trim(), '#355872');
+      if (t) { state.activeTopicId = t.id; renderTopicChip(); }
+      return;
+    }
+    const opts = topics.map((t, i) => `${i + 1}. ${t.name}`).join('\n');
+    const choice = prompt(`Choose a topic:\n${opts}\n\nNumber (or blank to clear):`);
+    if (choice === null) return;
+    if (!choice.trim()) { state.activeTopicId = null; renderTopicChip(); return; }
+    const n = parseInt(choice, 10);
+    if (n >= 1 && n <= topics.length) { state.activeTopicId = topics[n - 1].id; renderTopicChip(); }
+  });
+
+  const duration = () => {
+    if (state.mode === 'pomodoro') {
+      if (state.phase === 'focus') return state.settings.focus * 60 * 1000;
+      if (state.phase === 'short') return state.settings.short * 60 * 1000;
+      return state.settings.long * 60 * 1000;
+    }
+    if (state.mode === 'timer') return state.customMinutes * 60 * 1000;
+    return 0;
+  };
+  const elapsed = () => (state.running ? Date.now() - state.startTime : 0) + state.elapsedBeforePause;
+  const remaining = () => Math.max(0, duration() - elapsed());
+  const pad = n => String(n).padStart(2, '0');
+  function fmtCountdown(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+  function fmtStopwatch(ms) {
+    const total = Math.floor(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60, t = Math.floor((ms % 1000) / 100);
+    const base = h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    return `${base}.${t}`;
+  }
+  function fmtStats(secs) {
+    if (secs < 60) return `${secs}s`;
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  }
+
+  let lastTitle = '';
+  function setTitle(t) { if (t !== lastTitle) { document.title = t; lastTitle = t; } }
+  function ensureDotCount(n) {
+    if (dotsEl.children.length === n) return;
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < n; i++) dotsEl.appendChild(document.createElement('span'));
+  }
+  function updateNotifButton() {
+    if (!toggleNotif) return;
+    if (!('Notification' in window)) { toggleNotif.textContent = 'N/A'; toggleNotif.dataset.on = 'false'; toggleNotif.disabled = true; return; }
+    const p = Notification.permission;
+    if (p === 'granted') { toggleNotif.dataset.on = 'true'; toggleNotif.textContent = 'On'; toggleNotif.disabled = false; }
+    else if (p === 'denied') { toggleNotif.dataset.on = 'false'; toggleNotif.textContent = 'Blocked'; toggleNotif.disabled = true; }
+    else { toggleNotif.dataset.on = 'false'; toggleNotif.textContent = 'Enable'; toggleNotif.disabled = false; }
+  }
+  function syncSettingsUI() {
+    focusVal.textContent = state.settings.focus;
+    shortVal.textContent = state.settings.short;
+    longVal.textContent = state.settings.long;
+    intervalVal.textContent = state.settings.interval;
+    toggleAuto.dataset.on = state.settings.autoStart;
+    toggleAuto.textContent = state.settings.autoStart ? 'On' : 'Off';
+    toggleSound.dataset.on = state.settings.sound;
+    toggleSound.textContent = state.settings.sound ? 'On' : 'Off';
+    presets.forEach(p => p.classList.toggle('active', parseInt(p.dataset.focus) === state.settings.focus && parseInt(p.dataset.short) === state.settings.short && parseInt(p.dataset.long) === state.settings.long));
+    updateNotifButton();
+    noiseBtns.forEach(b => b.classList.toggle('active', b.dataset.noise === state.audio.type));
+    noiseVol.value = Math.round(state.audio.volume * 100);
+    noiseVolLabel.textContent = Math.round(state.audio.volume * 100) + '%';
+    weatherBtns.forEach(b => b.classList.toggle('active', b.dataset.weather === state.world.weather));
+    const s = KnoodleSync.getStats();
+    statToday.textContent = fmtStats(s.todaySeconds);
+    statSessions.textContent = s.todaySessions;
+    statStreak.textContent = s.bestStreak;
+  }
+
+  function refresh() {
+    ui.dataset.mode = state.mode;
+    ui.dataset.phase = state.phase;
+    ui.dataset.running = state.running ? 'true' : 'false';
+    const isBreak = state.mode === 'pomodoro' && (state.phase === 'short' || state.phase === 'long');
+    ui.dataset.night = isBreak ? 'true' : 'false';
+    updateTargetTime();
+    modeTabs.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    phaseTabs.style.display = state.mode === 'pomodoro' ? 'flex' : 'none';
+    customRow.style.display = state.mode === 'timer' ? 'flex' : 'none';
+    phaseBtns.forEach(b => b.classList.toggle('active', b.dataset.phase === state.phase));
+
+    let text, prog = -1;
+    if (state.mode === 'stopwatch') text = fmtStopwatch(elapsed());
+    else {
+      text = fmtCountdown(remaining());
+      const d = duration();
+      prog = d > 0 ? Math.min(1, Math.max(0, elapsed() / d)) : 0;
+    }
+    displayEl.textContent = text;
+    if (prog < 0) progressBar.style.visibility = 'hidden';
+    else { progressBar.style.visibility = 'visible'; progressEl.style.width = `${prog * 100}%`; }
+
+    if (state.mode === 'pomodoro') {
+      ensureDotCount(state.settings.interval);
+      const cyclePos = state.phase === 'long' ? state.settings.interval : (state.completedFocus % state.settings.interval);
+      const label = state.phase === 'focus' ? `Focus · session ${(state.completedFocus % state.settings.interval) + 1} of ${state.settings.interval}` : state.phase === 'short' ? 'Short break' : 'Long break';
+      if (infoLabel.textContent !== label) infoLabel.textContent = label;
+      [...dotsEl.children].forEach((d, i) => d.classList.toggle('filled', i < cyclePos));
+      dotsEl.style.display = 'flex';
+    } else if (state.mode === 'timer') {
+      infoLabel.textContent = `Custom timer · ${state.customMinutes} min`;
+      dotsEl.style.display = 'none';
+    } else {
+      infoLabel.textContent = 'Stopwatch';
+      dotsEl.style.display = 'none';
+    }
+
+    if (state.running) btnStart.textContent = 'Pause';
+    else {
+      const e = elapsed();
+      if (state.mode === 'stopwatch') btnStart.textContent = e > 0 ? 'Resume' : 'Start';
+      else btnStart.textContent = (e > 0 && remaining() > 0) ? 'Resume' : 'Start';
+    }
+    if (customMinEl.textContent !== `${state.customMinutes} min`) customMinEl.textContent = `${state.customMinutes} min`;
+
+    const isFocusSession = state.mode === 'stopwatch' || state.mode === 'timer' || (state.mode === 'pomodoro' && state.phase === 'focus');
+    const hasProgress = state.running || elapsed() > 0;
+    btnEnd.style.display = (isFocusSession && hasProgress) ? 'block' : 'none';
+
+    const modeLabel = state.mode === 'pomodoro' ? (state.phase === 'focus' ? 'Focus' : state.phase === 'short' ? 'Short Break' : 'Long Break') : state.mode === 'timer' ? 'Timer' : 'Stopwatch';
+    setTitle(`${text} · ${modeLabel}`);
+    syncSettingsUI();
+    updatePiP();
+  }
+
+  const QUOTES = ["Small steps every day lead to big results.","Focus on progress, not perfection.","Done is better than perfect.","Your future self is watching.","One task at a time.","Deep work beats busy work.","The secret of getting ahead is getting started.","Start where you are. Use what you have. Do what you can.","You don't have to be great to start, but you have to start to be great.","A year from now you'll wish you had started today.","Discipline is choosing between what you want now and what you want most.","Consistency is more important than intensity.","Dream big. Start small. Act now.","The best time to plant a tree was 20 years ago. The second best time is now.","It always seems impossible until it's done.","Quality is not an act, it is a habit.","The journey of a thousand miles begins with a single step.","You are capable of amazing things.","Do something today that your future self will thank you for.","Focus is the new superpower."];
+  let lastQuoteIndex = -1;
+  function showNewQuote() {
+    let idx = Math.floor(Math.random() * QUOTES.length);
+    if (idx === lastQuoteIndex && QUOTES.length > 1) idx = (idx + 1) % QUOTES.length;
+    lastQuoteIndex = idx;
+    quoteText.textContent = QUOTES[idx];
+    quoteText.classList.remove('animating'); void quoteText.offsetWidth; quoteText.classList.add('animating');
+  }
+  quoteBtn.addEventListener('click', showNewQuote);
+  showNewQuote();
+
+  let audioCtx = null, noiseNodes = { source:null, gain:null, filter:null }, noiseBuffer = null;
+  function ensureAudio() {
+    if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; audioCtx = new C(); }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function buildNoiseBuffer(ctx) {
+    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function stop
