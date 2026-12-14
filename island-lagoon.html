@@ -481,4 +481,15 @@ function frame(now){
 window.__seek=(t,s)=>{time=t;playing=false;dirty=true;if(s!==undefined){want=s;weight.fill(0);weight[s]=1}};
 requestAnimationFrame(frame);
 })();
+ window.addEventListener('message', function(e) {
+  if (!e.data || !e.data.knoodleBg) return;
+  var btns = document.querySelectorAll('[data-s]');
+  if (e.data.knoodleBg === 'init') {
+    var bar = document.getElementById('bar'); if (bar) bar.style.display = 'none';
+    var msg = document.getElementById('msg'); if (msg) msg.style.display = 'none';
+    if (btns[e.data.state]) btns[e.data.state].click();
+  } else if (e.data.knoodleBg === 'set') {
+    if (btns[e.data.state]) btns[e.data.state].click();
+  }
+});
 </script>
