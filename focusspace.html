@@ -12,10 +12,28 @@
 <script src="supabase.js"></script>
 <script src="knoodle-sync.js"></script>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#1b2235}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b2235;transition:background .6s}
   canvas{display:block}
   #bg-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;background:#1b2235}
   #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 42%,rgba(0,0,0,0) 55%,rgba(25,55,85,.20) 100%);transition:background 1.5s}
+
+  body.no-bg-mode{
+    background:
+      radial-gradient(ellipse 60% 80% at 20% 30%, rgba(120,80,200,.55), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 80% 70%, rgba(80,150,220,.55), transparent 60%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, rgba(220,80,140,.35), transparent 80%),
+      radial-gradient(ellipse 50% 60% at 50% 100%, rgba(40,200,160,.35), transparent 70%),
+      linear-gradient(180deg,#0a0a15 0%,#1a1a3e 100%);
+    background-size:250% 250%,200% 200%,150% 150%,200% 200%,100% 100%;
+    animation:noBgShift 30s ease-in-out infinite;
+  }
+  @keyframes noBgShift{
+    0%{background-position:0% 0%,100% 100%,50% 50%,50% 100%,0% 0%}
+    25%{background-position:100% 50%,0% 0%,0% 100%,100% 0%,0% 0%}
+    50%{background-position:50% 100%,50% 50%,100% 0%,0% 50%,0% 0%}
+    75%{background-position:0% 100%,100% 50%,50% 100%,100% 100%,0% 0%}
+    100%{background-position:0% 0%,100% 100%,50% 50%,50% 100%,0% 0%}
+  }
 
   .knoodle-chrome{position:fixed;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:50;pointer-events:none;font-family:'Outfit',sans-serif;gap:12px;transition:opacity .3s}
   .knoodle-chrome>*{pointer-events:auto}
@@ -66,13 +84,13 @@
   .phase-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
   .phase-tabs button{border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.55);padding:5px 13px;border-radius:999px;font-size:11px;font-weight:700;color:#6b7a8a;cursor:pointer;font-family:inherit;transition:all .2s}
   .phase-tabs button.active{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(var(--accent-rgb),.35)}
-  .topic-chip{display:none;align-items:center;gap:6px;padding:4px 12px;margin:0 auto 8px;border-radius:999px;background:rgba(0,0,0,.06);font-family:'Share Tech',monospace;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;text-transform:uppercase;letter-spacing:.4px;border:1px solid transparent;width:fit-content}
-  #timer-ui[data-night="true"] .topic-chip{background:rgba(255,255,255,.08)}
-  .topic-chip:hover{border-color:var(--accent)}
-  .chip-dot{width:8px;height:8px;border-radius:50%}
   .custom-row{display:none;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px;font-size:14px;font-weight:700;color:#4a5a6a}
   .custom-row button{width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.06);color:#4a5a6a;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1;transition:background .15s,transform .1s}
   .custom-row button:active{transform:scale(.92)}
+
+  /* Countdown wrapper - transparent in normal mode, island in zen mode */
+  .countdown-group{display:contents}
+
   .time-display{text-align:center;font-size:56px;font-weight:800;letter-spacing:-1.5px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 12px;transition:color .3s;min-height:56px}
   #timer-ui[data-running="true"] .time-display{text-shadow:0 0 30px rgba(var(--accent-rgb),.30)}
   .progress{height:6px;background:rgba(0,0,0,.07);border-radius:3px;overflow:hidden;margin-bottom:12px}
@@ -138,22 +156,6 @@
   .panel-label{font-family:'Share Tech',monospace;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8a9aaa;margin-bottom:8px}
   html[data-theme="dark"] .panel-label{color:#7a90a8}
 
-  .panel-empty{padding:24px 12px;text-align:center;color:#8a9aaa;font-size:13px;line-height:1.6}
-  html[data-theme="dark"] .panel-empty{color:#7a90a8}
-
-  .yt-presets{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
-  .yt-preset{display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;border:1px solid rgba(122,170,206,.3);background:rgba(255,255,255,.6);cursor:pointer;font-family:inherit;text-align:left;transition:all .15s}
-  .yt-preset:hover{background:rgba(255,255,255,.95);border-color:#7AAACE}
-  .yt-preset.active{background:#ff7a5c;color:#fff;border-color:transparent}
-  .yt-thumb{width:84px;height:48px;border-radius:8px;object-fit:cover;flex:0 0 auto;background:#000}
-  .yt-label{font-size:11px;font-weight:700;color:#5a6a7a;line-height:1.2}
-  .yt-preset.active .yt-label{color:#fff}
-  html[data-theme="dark"] .yt-preset{background:rgba(255,255,255,.06);border-color:rgba(53,88,114,.6);color:#9aacc4}
-  html[data-theme="dark"] .yt-preset:hover{background:rgba(255,255,255,.12)}
-  html[data-theme="dark"] .yt-preset.active{background:#ff7a5c;color:#fff;border-color:transparent}
-  html[data-theme="dark"] .yt-label{color:#9aacc4}
-  html[data-theme="dark"] .yt-preset.active .yt-label{color:#fff}
-
   .bg-grid{display:grid;grid-template-columns:1fr;gap:12px}
   .bg-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(122,170,206,.25);background:rgba(0,0,0,.02);cursor:pointer;transition:all .15s}
   html[data-theme="dark"] .bg-card{background:rgba(255,255,255,.04);border-color:rgba(53,88,114,.5)}
@@ -165,81 +167,6 @@
   html[data-theme="dark"] .bg-name{color:#e4ecf5}
   .bg-desc{font-size:11px;color:#8a9aaa;line-height:1.35}
   .bg-badge{font-family:'Share Tech',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:#ff7a5c;margin-top:4px}
-
-  .yt-row{display:flex;gap:6px;margin-top:4px}
-  .yt-row input{flex:1;padding:8px 12px;border-radius:8px;border:1px solid rgba(122,170,206,.3);background:rgba(255,255,255,.7);font-family:inherit;font-size:12px;color:#3a4a5a;outline:none;min-width:0}
-  html[data-theme="dark"] .yt-row input{background:rgba(255,255,255,.06);border-color:rgba(53,88,114,.6);color:#e4ecf5}
-  .yt-row button{padding:8px 14px;border-radius:8px;border:none;background:#355872;color:#fff;font-weight:700;font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
-  html[data-theme="dark"] .yt-row button{background:#9CD5FF;color:#1a222a}
-  #yt-player-wrap{margin-top:10px;border-radius:12px;overflow:hidden;display:none;aspect-ratio:16/9;background:#000}
-  #yt-player-wrap.visible{display:block}
-  #yt-player-wrap iframe{width:100%;height:100%;border:none}
-
-  .noise-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-  .noise-btn{padding:7px 12px;border-radius:999px;border:1px solid rgba(122,170,206,.3);background:rgba(255,255,255,.6);font-size:11px;font-weight:700;color:#5a6a7a;cursor:pointer;font-family:inherit;transition:all .15s}
-  .noise-btn:hover{background:rgba(255,255,255,.95)}
-  .noise-btn.active{background:#ff7a5c;color:#fff;border-color:transparent}
-  html[data-theme="dark"] .noise-btn{background:rgba(255,255,255,.06);border-color:rgba(53,88,114,.6);color:#9aacc4}
-  html[data-theme="dark"] .noise-btn.active{background:#ff7a5c;color:#fff;border-color:transparent}
-  .volume-row{display:flex;align-items:center;gap:10px}
-  .volume-row input[type="range"]{flex:1;accent-color:#ff7a5c;height:4px}
-  .volume-row span:first-child{font-family:'Share Tech',monospace;font-size:11px;font-weight:700;color:#8a9aaa}
-  .volume-row span:last-child{font-family:'Share Tech',monospace;font-size:11px;font-weight:700;color:#ff7a5c;min-width:32px;text-align:right}
-
-  .panel-task-form{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;padding:14px;background:rgba(0,0,0,.03);border-radius:12px}
-  html[data-theme="dark"] .panel-task-form{background:rgba(255,255,255,.04)}
-  .panel-task-form input,.panel-task-form textarea,.panel-task-form select{padding:8px 12px;border-radius:8px;border:1px solid rgba(122,170,206,.3);background:rgba(255,255,255,.7);font-family:'Share Tech',monospace;font-size:13px;color:#3a4a5a;outline:none}
-  html[data-theme="dark"] .panel-task-form input,html[data-theme="dark"] .panel-task-form textarea,html[data-theme="dark"] .panel-task-form select{background:rgba(255,255,255,.06);border-color:rgba(53,88,114,.6);color:#e4ecf5}
-  .panel-task-form textarea{resize:vertical;min-height:38px;font-family:'Outfit',sans-serif}
-  .panel-task-form .row{display:flex;gap:6px}
-  .panel-task-form .row>*{flex:1}
-  .panel-task-form button{padding:10px 20px;border-radius:8px;border:none;background:#355872;color:#fff;font-family:'Share Tech',monospace;font-size:12px;text-transform:uppercase;font-weight:700;cursor:pointer;letter-spacing:.4px}
-  html[data-theme="dark"] .panel-task-form button{background:#9CD5FF;color:#1a222a}
-
-  .panel-task-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.02);margin-bottom:6px;border:1px solid transparent;transition:background .15s,border-color .15s}
-  .panel-task-row:hover{background:rgba(0,0,0,.05)}
-  html[data-theme="dark"] .panel-task-row{background:rgba(255,255,255,.03)}
-  html[data-theme="dark"] .panel-task-row:hover{background:rgba(255,255,255,.06)}
-  .panel-task-row.done{opacity:.5}
-  .panel-task-row input[type="checkbox"]{margin-top:3px;accent-color:#ff7a5c;width:16px;height:16px;flex-shrink:0;cursor:pointer}
-  .panel-task-body{flex:1;min-width:0}
-  .panel-task-title{font-size:13px;font-weight:600;color:#2b3a4a;margin-bottom:2px;word-break:break-word}
-  html[data-theme="dark"] .panel-task-title{color:#e4ecf5}
-  .panel-task-row.done .panel-task-title{text-decoration:line-through}
-  .panel-task-note{font-size:11px;color:#8a9aaa;margin-bottom:4px;word-break:break-word}
-  .panel-task-meta{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-  .panel-task-due{font-family:'Share Tech',monospace;font-size:10px;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.06);color:#8a9aaa}
-  html[data-theme="dark"] .panel-task-due{background:rgba(255,255,255,.08);color:#9aacc4}
-  .panel-task-due.overdue{background:rgba(201,79,79,.15);color:#c94f4f}
-  .panel-task-chip{display:inline-flex;align-items:center;gap:4px;font-family:'Share Tech',monospace;font-size:10px;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.06);color:#5a6a7a}
-  html[data-theme="dark"] .panel-task-chip{background:rgba(255,255,255,.08);color:#9aacc4}
-  .panel-task-chip-dot{width:6px;height:6px;border-radius:50%}
-  .panel-task-delete{background:transparent;border:none;color:#8a9aaa;cursor:pointer;font-size:18px;line-height:1;padding:0 4px;opacity:0;transition:opacity .15s}
-  .panel-task-row:hover .panel-task-delete{opacity:1}
-
-  .panel-ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .panel-ach-card{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.03);border:1px solid rgba(122,170,206,.2)}
-  html[data-theme="dark"] .panel-ach-card{background:rgba(255,255,255,.04);border-color:rgba(53,88,114,.5)}
-  .panel-ach-card.locked{opacity:.4;filter:grayscale(1)}
-  .panel-ach-icon{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:rgba(255,122,92,.15);border-radius:8px;flex-shrink:0}
-  .panel-ach-body{min-width:0;flex:1}
-  .panel-ach-name{font-size:12px;font-weight:700;color:#2b3a4a;margin-bottom:1px;line-height:1.2}
-  html[data-theme="dark"] .panel-ach-name{color:#e4ecf5}
-  .panel-ach-desc{font-family:'Share Tech',monospace;font-size:9px;color:#8a9aaa;text-transform:uppercase;letter-spacing:.3px}
-  html[data-theme="dark"] .panel-ach-desc{color:#7a90a8}
-
-  .panel-stats{display:flex;gap:6px;margin-bottom:16px;padding:12px;background:rgba(255,122,92,.08);border-radius:12px}
-  .panel-stats > div{flex:1;text-align:center;font-family:'Share Tech',monospace;font-size:10px;color:#8a9aaa;text-transform:uppercase;letter-spacing:.4px}
-  .panel-stats > div > span{display:block;font-size:16px;font-weight:800;color:#ff7a5c;margin-bottom:2px}
-  html[data-theme="dark"] .panel-stats > div{color:#7a90a8}
-
-  .panel-log-row{padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.02);margin-bottom:6px}
-  html[data-theme="dark"] .panel-log-row{background:rgba(255,255,255,.03)}
-  .panel-log-title{font-size:13px;font-weight:600;color:#2b3a4a;margin-bottom:2px}
-  html[data-theme="dark"] .panel-log-title{color:#e4ecf5}
-  .panel-log-note{font-size:11px;color:#8a9aaa;margin-bottom:4px;font-style:italic}
-  .panel-log-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-family:'Share Tech',monospace;font-size:10px;color:#8a9aaa;text-transform:uppercase;letter-spacing:.3px}
-  .panel-log-dur{color:#ff7a5c;font-weight:700}
 
   .setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05);gap:10px}
   html[data-theme="dark"] .setting-row{border-bottom-color:rgba(255,255,255,.06)}
@@ -259,50 +186,120 @@
   .preset.active{background:#ff7a5c;color:#fff;border-color:transparent}
   html[data-theme="dark"] .preset{background:rgba(255,255,255,.06);border-color:rgba(53,88,114,.6);color:#9aacc4}
   html[data-theme="dark"] .preset.active{background:#ff7a5c;color:#fff;border-color:transparent}
-  .toggle{padding:6px 16px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:rgba(0,0,0,.05);font-weight:700;font-size:11px;color:#5a6a7a;cursor:pointer;min-width:56px;font-family:'Share Tech',monospace;text-transform:uppercase;transition:all .2s}
-  .toggle[data-on="true"]{background:#ff7a5c;color:#fff;border-color:transparent}
-  .toggle:disabled{opacity:.5;cursor:not-allowed}
-  html[data-theme="dark"] .toggle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);color:#9aacc4}
-  html[data-theme="dark"] .toggle[data-on="true"]{background:#ff7a5c;color:#fff}
-
-  .session-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
-  .session-modal.open{display:flex}
-  .session-modal-inner{background:#fff;color:#2b3a4a;border-radius:20px;padding:24px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:'Outfit',sans-serif}
-  .session-modal h2{font-size:20px;margin-bottom:6px;letter-spacing:-.3px}
-  .session-modal p{font-size:13px;color:#8a9aaa;margin-bottom:18px;line-height:1.4}
-  .session-modal label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#8a9aaa;margin-bottom:6px}
-  .session-modal input,.session-modal textarea{width:100%;padding:11px 14px;border:1px solid rgba(0,0,0,.12);border-radius:10px;font-family:'Outfit',inherit;font-size:14px;background:#f7f8f0;color:#2b3a4a;margin-bottom:14px;outline:none;resize:vertical}
-  .session-modal input:focus,.session-modal textarea:focus{border-color:#ff7a5c}
-  .session-modal textarea{min-height:60px}
-  .session-modal-actions{display:flex;gap:8px;margin-top:6px}
-  .session-modal-actions button{padding:11px 18px;border-radius:10px;border:none;font-family:'Outfit',inherit;font-weight:700;font-size:14px;cursor:pointer;transition:filter .15s,background .15s}
-  .session-modal-save{flex:1;background:#ff7a5c;color:#fff}
-  .session-modal-save:hover{filter:brightness(1.07)}
-  .session-modal-discard{flex:0 0 auto;background:rgba(0,0,0,.08);color:#5a6a7a}
-  .session-modal-discard:hover{background:rgba(0,0,0,.14)}
 
   .quote-line{margin-top:10px;text-align:center;font-size:11px;font-weight:500;color:#8a9aaa;font-style:italic;min-height:14px;opacity:0;transition:opacity .5s}
   #timer-ui[data-night="true"] .quote-line{color:#7a90a8}
 
-  /* ---- Zen mode ---- */
-  body.zen-mode #timer-ui,
-  body.zen-mode .dock,
-  body.zen-mode #vignette {
-    display: none;
+  /* ============ ZEN MODE ============ */
+  /* #timer-ui breaks into 3 separate islands; everything else hidden or revealed on mouse move */
+
+  body.zen-mode #timer-ui { display: contents; }
+
+  /* Mode switcher island (top center) */
+  body.zen-mode .tabs {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    margin: 0;
+    min-width: 260px;
+    max-width: calc(100vw - 32px);
+    background: rgba(255,255,255,.80);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 12px 44px rgba(50,80,110,.28), 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(122,170,206,.40);
+    border-radius: 16px;
+    padding: 5px;
   }
-  body.zen-mode .knoodle-chrome {
-    opacity: 0;
-    transition: opacity .3s;
+
+  /* Phase tabs / custom minutes (below mode switcher) */
+  body.zen-mode .phase-tabs,
+  body.zen-mode .custom-row {
+    position: fixed;
+    top: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    margin: 0;
+    background: rgba(255,255,255,.80);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 12px 44px rgba(50,80,110,.28), 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(122,170,206,.40);
+    border-radius: 999px;
+    padding: 6px;
   }
-  body.zen-mode .knoodle-chrome > * {
-    pointer-events: none;
-  }
-  body.zen-mode.zen-reveal .knoodle-chrome {
-    opacity: 1;
-  }
-  body.zen-mode.zen-reveal .knoodle-chrome > * {
+
+  /* Countdown island (center) */
+  body.zen-mode .countdown-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+    min-width: 280px;
+    max-width: calc(100vw - 40px);
+    background: rgba(255,255,255,.80);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 24px 68px rgba(50,80,110,.35), 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(122,170,206,.40);
+    border-radius: 32px;
+    padding: 28px 44px 26px;
     pointer-events: auto;
   }
+  body.zen-mode .time-display {
+    font-size: 88px;
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    letter-spacing: -2px;
+  }
+  body.zen-mode .progress { width: 100%; margin: 4px 0 2px; }
+  body.zen-mode .info-line { margin: 0; }
+
+  /* Action bar island (bottom center) */
+  body.zen-mode .timer-controls {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    min-width: 280px;
+    background: rgba(255,255,255,.80);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 12px 44px rgba(50,80,110,.28), 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(122,170,206,.40);
+    border-radius: 20px;
+    padding: 8px;
+    gap: 6px;
+  }
+  body.zen-mode .timer-controls button { flex: 1; padding: 12px 8px; font-size: 14px; }
+
+  body.zen-mode .quote-line { display: none; }
+
+  /* Night-mode zen island styling */
+  body.zen-mode #timer-ui[data-night="true"] .tabs,
+  body.zen-mode #timer-ui[data-night="true"] .phase-tabs,
+  body.zen-mode #timer-ui[data-night="true"] .custom-row,
+  body.zen-mode #timer-ui[data-night="true"] .countdown-group,
+  body.zen-mode #timer-ui[data-night="true"] .timer-controls {
+    background: rgba(30,35,55,.78);
+    box-shadow: 0 24px 68px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.1) inset, 0 0 0 1px rgba(156,213,255,.18);
+  }
+
+  /* Reveal chrome + dock on mouse move */
+  body.zen-mode .knoodle-chrome { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  body.zen-mode.zen-reveal .knoodle-chrome { opacity: 1; pointer-events: auto; }
+  body.zen-mode .dock { opacity: 0; transform: translateX(20px); pointer-events: none; transition: opacity .3s, transform .3s; }
+  body.zen-mode.zen-reveal .dock { opacity: 1; transform: translateX(0); pointer-events: auto; }
 
   @media (max-width:600px){
     #timer-ui{width:min(360px,calc(100vw - 32px));bottom:calc(24px + 64px)}
@@ -311,8 +308,15 @@
     .time-display{font-size:48px;min-height:48px}
     .tab{font-size:11px;padding:7px 3px}
     #btn-reset{flex-basis:66px;font-size:13px}
-    .panel-ach-grid{grid-template-columns:1fr}
-    .panel-task-form .row{flex-direction:column}
+
+    /* Zen mode mobile adjustments */
+    body.zen-mode .tabs { top: 16px; min-width: 0; width: calc(100vw - 24px); }
+    body.zen-mode .phase-tabs,
+    body.zen-mode .custom-row { top: 74px; }
+    body.zen-mode .countdown-group { padding: 20px 24px 18px; min-width: 200px; }
+    body.zen-mode .time-display { font-size: 64px; letter-spacing: -1.5px; }
+    body.zen-mode .timer-controls { bottom: 20px; min-width: 240px; }
+    body.zen-mode .timer-controls button { padding: 10px 6px; font-size: 13px; }
   }
   @media (max-width:420px){
     #timer-ui{padding:10px 14px 11px;border-radius:22px}
@@ -339,14 +343,8 @@
   </div>
   <div class="knoodle-right">
     <button class="knoodle-icon" id="zenToggle" title="Zen mode (Z)" aria-label="Toggle zen mode">
-      <svg id="zenIconOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-      <svg id="zenIconClosed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-      </svg>
+      <svg id="zenIconOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <svg id="zenIconClosed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
     </button>
     <button class="knoodle-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
       <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -367,11 +365,12 @@
     <button data-phase="short">Short Break</button>
     <button data-phase="long">Long Break</button>
   </div>
-  <button class="topic-chip" id="topic-chip" title="Choose topic"></button>
   <div class="custom-row" id="custom-row"><button id="btn-minus">−</button><span id="custom-minutes">5 min</span><button id="btn-plus">+</button></div>
-  <div class="time-display" id="time-display">25:00</div>
-  <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
-  <div class="info-line"><span id="info-label">Focus · session 1 of 4</span><div class="dots" id="dots"><span></span><span></span><span></span><span></span></div></div>
+  <div class="countdown-group">
+    <div class="time-display" id="time-display">25:00</div>
+    <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="info-line"><span id="info-label">Focus · session 1 of 4</span><div class="dots" id="dots"><span></span><span></span><span></span><span></span></div></div>
+  </div>
   <div class="timer-controls">
     <button id="btn-start">Start</button>
     <button id="btn-end" style="display:none" title="End session early">End</button>
@@ -381,10 +380,6 @@
 </div>
 
 <div class="dock" id="dock">
-  <button class="dock-btn" data-panel="music" title="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></button>
-  <button class="dock-btn" data-panel="tasks" title="Tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></button>
-  <button class="dock-btn" data-panel="ach" title="Achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg></button>
-  <button class="dock-btn" data-panel="log" title="Log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></button>
   <button class="dock-btn" data-panel="bg" title="Backgrounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></button>
   <button class="dock-btn" data-panel="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
 </div>
@@ -394,82 +389,20 @@
 <div class="slide-panel" id="slide-panel">
   <div class="slide-panel-inner">
     <div class="panel-head">
-      <div class="panel-title" id="panel-title">Music</div>
+      <div class="panel-title" id="panel-title">Backgrounds</div>
       <button class="panel-close" id="panel-close" aria-label="Close">×</button>
     </div>
     <div class="panel-tabs" id="panel-tabs">
-      <button data-panel="music">Music</button>
-      <button data-panel="tasks">Tasks</button>
-      <button data-panel="ach">Wins</button>
-      <button data-panel="log">Log</button>
       <button data-panel="bg">Backgrounds</button>
       <button data-panel="settings">Settings</button>
     </div>
     <div class="panel-body">
-      <div class="panel-page" id="page-music">
-        <div class="panel-section">
-          <div class="panel-label">YouTube</div>
-          <div class="yt-presets">
-            <button class="yt-preset" data-yt="4xDzrJKXOOY"><img class="yt-thumb" src="https://img.youtube.com/vi/4xDzrJKXOOY/hqdefault.jpg" alt=""><span class="yt-label">Lofi Boy<br>Synthwave</span></button>
-            <button class="yt-preset" data-yt="rFZHOHl-L8A"><img class="yt-thumb" src="https://img.youtube.com/vi/rFZHOHl-L8A/hqdefault.jpg" alt=""><span class="yt-label">Lofi Girl</span></button>
-            <button class="yt-preset" data-yt="7NOSDKb0HlU"><img class="yt-thumb" src="https://img.youtube.com/vi/7NOSDKb0HlU/hqdefault.jpg" alt=""><span class="yt-label">Chillhop</span></button>
-          </div>
-          <div class="yt-row">
-            <input type="text" id="yt-input" placeholder="Or paste any YouTube URL">
-            <button id="yt-load">Load</button>
-          </div>
-          <div id="yt-player-wrap"><div id="yt-player"></div></div>
-        </div>
-        <div class="panel-section">
-          <div class="panel-label">Ambient Noise</div>
-          <div class="noise-row" id="noise-row">
-            <button class="noise-btn" data-noise="white">White</button>
-            <button class="noise-btn" data-noise="pink">Pink</button>
-            <button class="noise-btn" data-noise="brown">Brown</button>
-            <button class="noise-btn" data-noise="rain">Rain</button>
-          </div>
-          <div class="volume-row">
-            <span>Vol</span>
-            <input type="range" id="noise-volume" min="0" max="100" value="40">
-            <span id="noise-volume-label">40%</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-page" id="page-tasks">
-        <div class="panel-task-form">
-          <input type="text" id="panel-task-title" placeholder="Task title…" maxlength="120">
-          <textarea id="panel-task-note" placeholder="Optional note…" maxlength="400"></textarea>
-          <div class="row">
-            <input type="date" id="panel-task-due">
-            <select id="panel-task-topic"><option value="">No topic</option></select>
-          </div>
-          <button id="panel-task-add">Add task</button>
-        </div>
-        <div id="panel-task-list"></div>
-      </div>
-
-      <div class="panel-page" id="page-ach">
-        <div class="panel-ach-grid" id="panel-ach-grid"></div>
-      </div>
-
-      <div class="panel-page" id="page-log">
-        <div class="panel-stats">
-          <div><span id="log-today">0m</span>Today</div>
-          <div><span id="log-sessions">0</span>Sessions</div>
-          <div><span id="log-streak">0</span>Streak</div>
-        </div>
-        <div id="panel-log-list"></div>
-      </div>
-
       <div class="panel-page" id="page-bg">
         <div class="panel-section">
           <div class="panel-label">3D Background</div>
           <div class="bg-grid" id="bg-grid"></div>
-          <div class="panel-empty" style="padding:12px 0 0;font-size:11px">Save your backgrounds as <code>lakeside.html</code> and <code>island-lagoon.html</code> next to this page.</div>
         </div>
       </div>
-
       <div class="panel-page" id="page-settings">
         <div class="panel-section">
           <div class="panel-label">Pomodoro Timing</div>
@@ -483,40 +416,24 @@
             <button class="preset" data-focus="90" data-short="20" data-long="30">90/20/30</button>
           </div>
         </div>
-        <div class="panel-section">
-          <div class="panel-label">Behavior</div>
-          <div class="setting-row"><label>Auto-start next</label><button class="toggle" id="toggle-autostart" data-on="false">Off</button></div>
-          <div class="setting-row"><label>Sound</label><button class="toggle" id="toggle-sound" data-on="true">On</button></div>
-          <div class="setting-row"><label>Notifications</label><button class="toggle" id="toggle-notif" data-on="false">Enable</button></div>
-        </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="session-modal" id="session-modal" role="dialog" aria-modal="true">
-  <div class="session-modal-inner">
-    <h2 id="modal-title">Session complete</h2>
-    <p>Give it a name so you can find it later. Both fields are optional.</p>
-    <label for="modal-name">Name</label>
-    <input type="text" id="modal-name" maxlength="80" placeholder="Chapter 4 outline">
-    <label for="modal-note">Note</label>
-    <textarea id="modal-note" maxlength="240" placeholder="How did it go?"></textarea>
-    <div class="session-modal-actions">
-      <button class="session-modal-save" id="modal-save">Save session</button>
-      <button class="session-modal-discard" id="modal-discard">Discard</button>
-    </div>
-  </div>
-</div>
+<button id="zenExit" class="zen-exit" aria-label="Exit zen mode" title="Exit zen mode (Esc)">×</button>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+<style>
+  /* dedicated exit-zen button - appears on mouse move */
+  .zen-exit{position:fixed;top:20px;right:20px;z-index:200;width:44px;height:44px;border-radius:14px;border:1px solid rgba(122,170,206,.45);background:rgba(255,255,255,.92);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 8px 28px rgba(53,88,114,.22);color:#355872;font-size:24px;font-weight:600;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s, transform .15s, background .15s}
+  body.zen-mode .zen-exit{display:inline-flex}
+  body.zen-mode.zen-reveal .zen-exit{opacity:1;pointer-events:auto}
+  .zen-exit:hover{background:#fff;transform:translateY(-1px)}
+  html[data-theme="dark"] .zen-exit{background:rgba(36,49,64,.92);color:#F7F8F0;border-color:rgba(53,88,114,.7)}
+  @media (max-width:600px){
+    body.zen-mode .zen-exit{opacity:1;pointer-events:auto;top:16px;right:16px;width:40px;height:40px;font-size:22px}
   }
-}
-</script>
+</style>
 
 <script>
   (function setupChrome() {
@@ -614,7 +531,6 @@
 (function () {
   'use strict';
 
-  /* ---------- Timer state (defined early so bg sync can read it) ---------- */
   const state = {
     mode: 'pomodoro',
     phase: 'focus',
@@ -632,11 +548,11 @@
     }
   };
 
-  /* ---------- Backgrounds ---------- */
+  /* Backgrounds — files live next to focus.html */
   const BGS = [
-    { id:'lakeside', name:'Lakeside flight', file:'lakeside.html', desc:'Mountain lake valley with islands, arches, a village, windmills and deer.', preview:'linear-gradient(135deg,#5a8fc0,#f5b478)', emoji:'🏔️' },
-    { id:'lagoon', name:'Island lagoon flight', file:'island-lagoon.html', desc:'Tropical volcano island with lagoons, palms and overwater bungalows.', preview:'linear-gradient(135deg,#0a5c6c,#5fd0a8)', emoji:'🏝️' },
-    { id:'none', name:'No background', file:'', desc:'Solid colour behind the timer.', preview:'linear-gradient(135deg,#1b2235,#2b3a4a)', emoji:'🌑' }
+    { id:'lakeside', name:'Lakeside flight', file:'lake-flight.html', desc:'Mountain lake valley with islands, arches, a village, windmills and deer.', preview:'linear-gradient(135deg,#5a8fc0,#f5b478)', emoji:'🏔️' },
+    { id:'lagoon', name:'Island lagoon flight', file:'island-flight.html', desc:'Tropical volcano island with lagoons, palms and overwater bungalows.', preview:'linear-gradient(135deg,#0a5c6c,#5fd0a8)', emoji:'🏝️' },
+    { id:'none', name:'Animated gradient', file:'', desc:'Slow-shifting nebula colours behind the timer.', preview:'linear-gradient(135deg,#1a1a3e,#7a50c8,#50a0e0)', emoji:'🌌' }
   ];
   let currentBg = 'lakeside';
   try { const s = localStorage.getItem('knoodle-bg'); if (s && BGS.some(b=>b.id===s)) currentBg = s; } catch(e) {}
@@ -644,14 +560,15 @@
   function syncBgToPhase() {
     const frame = document.getElementById('bg-frame');
     if (!frame) return;
-    const phase = state.phase || 'focus';
-    const idx = phase === 'focus' ? 0 : phase === 'short' ? 1 : 2;
+    const idx = state.phase === 'focus' ? 0 : state.phase === 'short' ? 1 : 2;
     try {
       const doc = frame.contentDocument;
-      if (!doc) return;
-      const btns = doc.querySelectorAll('[data-s]');
-      if (btns[idx]) btns[idx].click();
+      if (doc) {
+        const btns = doc.querySelectorAll('[data-s]');
+        if (btns[idx]) { btns[idx].click(); return; }
+      }
     } catch (e) {}
+    try { if (frame.contentWindow) frame.contentWindow.postMessage({ knoodleBg: 'set', state: idx }, '*'); } catch (e) {}
   }
 
   function applyBg(id) {
@@ -659,11 +576,20 @@
     currentBg = bg.id;
     const frame = document.getElementById('bg-frame');
     if (frame) {
-      if (bg.file) { frame.src = bg.file; frame.style.display = 'block'; }
-      else { frame.src = 'about:blank'; frame.style.display = 'none'; }
+      if (bg.file) {
+        frame.style.display = 'block';
+        const wantSrc = bg.file;
+        if (frame.getAttribute('src') !== wantSrc) frame.src = wantSrc;
+        document.body.classList.remove('no-bg-mode');
+      } else {
+        frame.style.display = 'none';
+        frame.src = 'about:blank';
+        document.body.classList.add('no-bg-mode');
+      }
     }
     try { localStorage.setItem('knoodle-bg', bg.id); } catch(e) {}
     document.querySelectorAll('.bg-card').forEach(c=>c.classList.toggle('active', c.dataset.bg === bg.id));
+    setTimeout(syncBgToPhase, 300);
   }
 
   function renderBgCards() {
@@ -671,29 +597,29 @@
     if (!grid) return;
     grid.innerHTML = BGS.map(b => `<div class="bg-card${b.id===currentBg?' active':''}" data-bg="${b.id}">
       <div class="bg-preview" style="background:${b.preview}">${b.emoji}</div>
-      <div class="bg-info"><div class="bg-name">${b.name}</div><div class="bg-desc">${b.desc}</div><div class="bg-badge">${b.file ? b.file : 'solid'}</div></div>
+      <div class="bg-info"><div class="bg-name">${b.name}</div><div class="bg-desc">${b.desc}</div><div class="bg-badge">${b.file ? b.file : 'animated'}</div></div>
     </div>`).join('');
     grid.querySelectorAll('.bg-card').forEach(c=>c.addEventListener('click',()=>applyBg(c.dataset.bg)));
   }
   renderBgCards();
   applyBg(currentBg);
 
-  /* hide the background iframe's own bar + error message, and sync state on every load */
-  (function setupBgSync() {
+  (function setupBgInit() {
     const frame = document.getElementById('bg-frame');
-    function onLoad() {
+    frame.addEventListener('load', () => {
+      const idx = state.phase === 'focus' ? 0 : state.phase === 'short' ? 1 : 2;
       try {
         const doc = frame.contentDocument;
-        if (!doc) return;
-        const bar = doc.getElementById('bar');
-        if (bar) bar.style.display = 'none';
-        const msg = doc.getElementById('msg');
-        if (msg) msg.style.display = 'none';
-        syncBgToPhase();
+        if (doc) {
+          const bar = doc.getElementById('bar'); if (bar) bar.style.display = 'none';
+          const msg = doc.getElementById('msg'); if (msg) msg.style.display = 'none';
+          const btns = doc.querySelectorAll('[data-s]');
+          if (btns[idx]) btns[idx].click();
+          return;
+        }
       } catch (e) {}
-    }
-    frame.addEventListener('load', onLoad);
-    if (frame.contentDocument && frame.contentDocument.readyState === 'complete') onLoad();
+      try { if (frame.contentWindow) frame.contentWindow.postMessage({ knoodleBg: 'init', state: idx }, '*'); } catch (e) {}
+    });
   })();
 
   /* ---------- Zen mode ---------- */
@@ -711,19 +637,18 @@
     try { localStorage.setItem('knoodle-zen', document.body.classList.contains('zen-mode') ? '1' : '0'); } catch(e) {}
   }
   document.getElementById('zenToggle').addEventListener('click', toggleZen);
+  document.getElementById('zenExit').addEventListener('click', toggleZen);
   document.addEventListener('keydown', (e) => {
-    if (e.target.matches('input,textarea,select')) return;
+    if (e.target.matches && e.target.matches('input,textarea,select')) return;
     if ((e.key === 'z' || e.key === 'Z') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleZen(); }
     if (e.key === 'Escape' && document.body.classList.contains('zen-mode')) toggleZen();
   });
   let zenRevealTimer;
-  document.addEventListener('mousemove', (e) => {
+  document.addEventListener('pointermove', () => {
     if (!document.body.classList.contains('zen-mode')) return;
-    if (e.clientY < 100) {
-      document.body.classList.add('zen-reveal');
-      clearTimeout(zenRevealTimer);
-      zenRevealTimer = setTimeout(() => document.body.classList.remove('zen-reveal'), 2500);
-    }
+    document.body.classList.add('zen-reveal');
+    clearTimeout(zenRevealTimer);
+    zenRevealTimer = setTimeout(() => document.body.classList.remove('zen-reveal'), 2500);
   });
   try { if (localStorage.getItem('knoodle-zen') === '1') document.body.classList.add('zen-mode'); } catch(e) {}
   updateZenIcon();
@@ -776,12 +701,8 @@
     const sec = Math.floor(s % 60);
     return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
   }
-  function getPhaseDuration() {
-    return state.mode === 'pomodoro' ? state.settings[state.phase] * 60 : state.customMinutes * 60;
-  }
-  function stopTicking() {
-    if (state.intervalId) { clearInterval(state.intervalId); state.intervalId = null; }
-  }
+  function getPhaseDuration() { return state.mode === 'pomodoro' ? state.settings[state.phase] * 60 : state.customMinutes * 60; }
+  function stopTicking() { if (state.intervalId) { clearInterval(state.intervalId); state.intervalId = null; } }
   function updateInfo() {
     if (state.mode === 'pomodoro') {
       const names = { focus: 'Focus', short: 'Short Break', long: 'Long Break' };
@@ -797,6 +718,7 @@
     timerEl.setAttribute('data-mode', state.mode);
     timerEl.setAttribute('data-phase', state.phase);
     timerEl.setAttribute('data-running', state.running ? 'true' : 'false');
+    timerEl.setAttribute('data-night', state.phase === 'long' ? 'true' : 'false');
     btnStart.textContent = state.running ? 'Pause' : 'Start';
     btnEnd.style.display = state.running ? '' : 'none';
     document.getElementById('phase-tabs').style.display = state.mode === 'pomodoro' ? '' : 'none';
@@ -932,13 +854,6 @@
   document.getElementById('long-val').textContent = state.settings.long;
   document.getElementById('interval-val').textContent = state.settings.interval;
 
-  document.getElementById('toggle-autostart').dataset.on = state.settings.autoStart;
-  document.getElementById('toggle-autostart').textContent = state.settings.autoStart ? 'On' : 'Off';
-  document.getElementById('toggle-sound').dataset.on = state.settings.sound;
-  document.getElementById('toggle-sound').textContent = state.settings.sound ? 'On' : 'Off';
-  document.getElementById('toggle-notif').dataset.on = state.settings.notif;
-  document.getElementById('toggle-notif').textContent = state.settings.notif ? 'On' : 'Enable';
-
   document.querySelectorAll('.stepper button').forEach(btn => btn.addEventListener('click', () => {
     const target = btn.dataset.target;
     const dir = parseInt(btn.dataset.dir);
@@ -960,25 +875,6 @@
     document.getElementById('long-val').textContent = state.settings.long;
     resetTimer(); saveAll();
   }));
-
-  document.getElementById('toggle-autostart').addEventListener('click', function() {
-    state.settings.autoStart = !state.settings.autoStart;
-    this.dataset.on = state.settings.autoStart;
-    this.textContent = state.settings.autoStart ? 'On' : 'Off';
-    saveAll();
-  });
-  document.getElementById('toggle-sound').addEventListener('click', function() {
-    state.settings.sound = !state.settings.sound;
-    this.dataset.on = state.settings.sound;
-    this.textContent = state.settings.sound ? 'On' : 'Off';
-    saveAll();
-  });
-  document.getElementById('toggle-notif').addEventListener('click', function() {
-    state.settings.notif = !state.settings.notif;
-    this.dataset.on = state.settings.notif;
-    this.textContent = state.settings.notif ? 'On' : 'Enable';
-    saveAll();
-  });
 
   function openPanel(panel) {
     document.getElementById('slide-panel').classList.add('open');
