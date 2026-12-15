@@ -8,6 +8,7 @@ window.KnoodleSync = (function () {
     tasks: 'knoodle_tasks_v1',
     tasksTomb: 'knoodle_tasks_tomb_v1',
     achievements: 'knoodle_achievements_v1',
+    sessionsTomb: 'knoodle_sessions_tomb_v1',
     legacy: 'knoodle_timer_stats'
   };
 
@@ -119,14 +120,10 @@ window.KnoodleSync = (function () {
   function loadTaskTomb() { const a = readJson(LS.tasksTomb, []); return Array.isArray(a) ? a : []; }
   function saveTaskTomb(a) { writeJson(LS.tasksTomb, a); }
 
+  const statusOf = t => t.done ? 'done' : (t.status && t.status !== 'done' ? t.status : 'todo');
+  const posOf = t => t.position != null ? t.position : -t.createdAt / 1000;
   function listTasks() {
-    return loadTasks().slice().sort((a, b) => {
-      if (a.done !== b.done) return a.done ? 1 : -1;
-      if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
-      if (a.dueDate) return -1;
-      if (b.dueDate) return 1;
-      return b.createdAt - a.createdAt;
-    });
+    return loadTasks().map(t => ({ ...t, status: statusOf(t) })).sort((a, b) => posOf(a) - posOf(b));
   }
   function addTask(fields) {
     const t = {
@@ -136,6 +133,7 @@ window.KnoodleSync = (function () {
       dueDate: fields.dueDate || null,
       topicId: fields.topicId || null,
       done: false, completedAt: null,
+      status: 'todo', position: -Date.now() / 1000,
       createdAt: Date.now(), updatedAt: Date.now(),
       synced: false
     };
@@ -149,7 +147,9 @@ window.KnoodleSync = (function () {
     const i = arr.findIndex(x => x.id === id);
     if (i < 0) return null;
     arr[i] = { ...arr[i], ...patch, updatedAt: Date.now(), synced: false };
-    if ('done' in patch) arr[i].completedAt = patch.done ? Date.now() : null;
+    if ('status' in patch) arr[i].done = patch.status === 'done';
+    else if ('done' in patch) arr[i].status = patch.done ? 'done' : 'todo';
+    if (arr[i].done !== !!arr[i].completedAt) arr[i].completedAt = arr[i].done ? Date.now() : null;
     saveTasks(arr);
     pushSoon();
     return arr[i];
@@ -158,7 +158,25 @@ window.KnoodleSync = (function () {
     saveTasks(loadTasks().filter(x => x.id !== id));
     const tomb = loadTaskTomb(); tomb.push({ id, deletedAt: Date.now() }); saveTaskTomb(tomb);
     pushSoon();
+    setTimeout(checkAchievements, 50);
   }
+
+  function removeSession(localId) {
+    saveSessions(loadSessions().filter(s => s.localId !== localId));
+    const tomb = readJson(LS.sessionsTomb, []); tomb.push({ id: localId }); writeJson(LS.sessionsTomb, tomb);
+    pushSoon();
+  }
+
+  // Delete on the server; keep the ones that failed so they are retried
+  async function flushTomb(table, column, key) {
+    for (const t of readJson(key, [])) {
+      const { error } = await client.from(table).delete().eq(column, t.id).eq('user_id', userId);
+      if (!error) writeJson(key, readJson(key, []).filter(x => x.id !== t.id));
+    }
+  }
+  const deletedIds = key => new Set(readJson(key, []).map(t => t.id));
+  // A synced item missing from a complete server reply was deleted on another device
+  const goneRemotely = (item, data) => item.synced && data.length < 1000;
 
   // ---------- Achievements ----------
   function loadUnlocked() { const a = readJson(LS.achievements, []); return Array.isArray(a) ? a : []; }
@@ -306,7 +324,8 @@ window.KnoodleSync = (function () {
     const { error } = await client.from('focus_sessions')
       .upsert(rows, { onConflict: 'user_id,local_id', ignoreDuplicates: true });
     if (error) return;
-    saveSessions(local.map(s => s.synced ? s : { ...s, synced: true }));
+    const sent = new Set(pending.map(s => s.localId));
+    saveSessions(loadSessions().map(s => sent.has(s.localId) ? { ...s, synced: true } : s));
   }
 
   async function pullSessions() {
@@ -316,9 +335,12 @@ window.KnoodleSync = (function () {
       .order('started_at', { ascending: false })
       .limit(3000);
     if (error || !data) return;
-    const local = loadSessions();
+    const remote = new Set(data.map(r => r.local_id));
+    const local = loadSessions().filter(s => remote.has(s.localId) || !goneRemotely(s, data));
     const byId = new Map(local.map(s => [s.localId, s]));
+    const dead = deletedIds(LS.sessionsTomb);
     for (const r of data) {
+      if (dead.has(r.local_id)) continue;
       byId.set(r.local_id, {
         localId: r.local_id,
         mode: r.mode, phase: r.phase,
@@ -332,11 +354,7 @@ window.KnoodleSync = (function () {
   }
 
   async function pushTopics() {
-    const tomb = loadTopicTomb();
-    for (const t of tomb) {
-      try { await client.from('topics').delete().eq('id', t.id).eq('user_id', userId); } catch (e) {}
-    }
-    saveTopicTomb([]);
+    await flushTomb('topics', 'id', LS.topicsTomb);
     const local = loadTopics();
     const pending = local.filter(t => !t.synced);
     if (!pending.length) return;
@@ -346,7 +364,8 @@ window.KnoodleSync = (function () {
     }));
     const { error } = await client.from('topics').upsert(rows, { onConflict: 'id' });
     if (error) return;
-    saveTopics(local.map(t => t.synced ? t : { ...t, synced: true }));
+    const sent = new Map(pending.map(t => [t.id, t.updatedAt]));
+    saveTopics(loadTopics().map(t => sent.get(t.id) === t.updatedAt ? { ...t, synced: true } : t));
   }
   async function pullTopics() {
     const { data, error } = await client.from('topics').select('id, name, color, updated_at').eq('user_id', userId);
@@ -357,13 +376,13 @@ window.KnoodleSync = (function () {
     const merged = [];
     for (const [id, l] of localById) {
       const r = remoteById.get(id);
-      if (!r) { merged.push(l); continue; }
+      if (!r) { if (!goneRemotely(l, data)) merged.push(l); continue; }
       const rTime = new Date(r.updated_at).getTime();
       if (!l.synced && l.updatedAt >= rTime) merged.push(l);
       else merged.push({ id, name: r.name, color: r.color, updatedAt: rTime, synced: true });
     }
     for (const [id, r] of remoteById) {
-      if (!localById.has(id)) {
+      if (!localById.has(id) && !deletedIds(LS.topicsTomb).has(id)) {
         merged.push({ id, name: r.name, color: r.color, updatedAt: new Date(r.updated_at).getTime(), synced: true });
       }
     }
@@ -371,11 +390,7 @@ window.KnoodleSync = (function () {
   }
 
   async function pushTasks() {
-    const tomb = loadTaskTomb();
-    for (const t of tomb) {
-      try { await client.from('tasks').delete().eq('id', t.id).eq('user_id', userId); } catch (e) {}
-    }
-    saveTaskTomb([]);
+    await flushTomb('tasks', 'id', LS.tasksTomb);
     const local = loadTasks();
     const pending = local.filter(t => !t.synced);
     if (!pending.length) return;
@@ -385,9 +400,15 @@ window.KnoodleSync = (function () {
       completed_at: t.completedAt ? new Date(t.completedAt).toISOString() : null,
       updated_at: new Date(t.updatedAt).toISOString()
     }));
-    const { error } = await client.from('tasks').upsert(rows, { onConflict: 'id' });
-    if (error) return;
-    saveTasks(local.map(t => t.synced ? t : { ...t, synced: true }));
+    const full = rows.map((row, i) => ({ ...row, status: statusOf(pending[i]), position: posOf(pending[i]) }));
+    const { error } = await client.from('tasks').upsert(full, { onConflict: 'id' });
+    if (error) {
+      // Database not migrated yet: save the basic fields and keep the items pending
+      if (/status|position/.test(error.message || '')) await client.from('tasks').upsert(rows, { onConflict: 'id' });
+      return;
+    }
+    const sent = new Map(pending.map(t => [t.id, t.updatedAt]));
+    saveTasks(loadTasks().map(t => sent.get(t.id) === t.updatedAt ? { ...t, synced: true } : t));
   }
   async function pullTasks() {
     const { data, error } = await client.from('tasks').select('*').eq('user_id', userId);
@@ -398,10 +419,11 @@ window.KnoodleSync = (function () {
     const merged = [];
     for (const [id, l] of localById) {
       const r = remoteById.get(id);
-      if (!r) { merged.push(l); continue; }
+      if (!r) { if (!goneRemotely(l, data)) merged.push(l); continue; }
       const rTime = new Date(r.updated_at).getTime();
       if (!l.synced && l.updatedAt >= rTime) merged.push(l);
       else merged.push({
+        status: r.status || l.status, position: r.position ?? l.position,
         id, title: r.title, note: r.note, dueDate: r.due_date, topicId: r.topic_id,
         done: r.done, completedAt: r.completed_at ? new Date(r.completed_at).getTime() : null,
         createdAt: new Date(r.created_at).getTime(),
@@ -409,8 +431,9 @@ window.KnoodleSync = (function () {
       });
     }
     for (const [id, r] of remoteById) {
-      if (!localById.has(id)) {
+      if (!localById.has(id) && !deletedIds(LS.tasksTomb).has(id)) {
         merged.push({
+          status: r.status, position: r.position,
           id, title: r.title, note: r.note, dueDate: r.due_date, topicId: r.topic_id,
           done: r.done, completedAt: r.completed_at ? new Date(r.completed_at).getTime() : null,
           createdAt: new Date(r.created_at).getTime(),
@@ -455,8 +478,15 @@ window.KnoodleSync = (function () {
     }
   }
 
-  async function syncAll() {
+  let running = null;
+  function syncAll() {
+    if (!running) running = doSync().finally(() => { running = null; });
+    return running;
+  }
+  async function doSync() {
     if (!userId) return;
+    await flushTomb('focus_sessions', 'local_id', LS.sessionsTomb);
+    await pullSettings();
     await pushTopics();
     await pushTasks();
     await pushSessions();
@@ -466,9 +496,10 @@ window.KnoodleSync = (function () {
     await pullTasks();
     await pullSessions();
     await pullAchievements();
-    await pullSettings();
     lastSyncAt = Date.now();
   }
+
+  window.addEventListener('online', () => pushSoon());
 
   async function init() {
     if (readyPromise) return readyPromise;
@@ -503,6 +534,7 @@ window.KnoodleSync = (function () {
     init,
     onAchievementUnlock: null,
     recordSession,
+    removeSession,
     getSettings,
     persistSettings,
     getStats: computeStats,
